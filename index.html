@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ПРИКАМЬЕ: ХИМПРОМ TALE</title>
+<style>
+  /* Системные шрифты: игра не ожидает Google Fonts. */
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    image-rendering: pixelated;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    background: #02050c;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+  }
+
+  .mobile-app {
+    width: 100%;
+    max-width: 450px;
+    height: 100dvh;
+    background: #050914;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: env(safe-area-inset-top, 8px) 10px env(safe-area-inset-bottom, 8px);
+    position: relative;
+    border-left: 2px solid #1e293b;
+    border-right: 2px solid #1e293b;
+  }
+
+  .hidden { display: none !important; }
+
+  .pixel-h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #facc15;
+    text-shadow: 2px 2px 0 #dc2626;
+    margin: 6px 0;
+    text-align: center;
+  }
+
+  .ut-frame {
+    background: #000000;
+    border: 3px solid #ffffff;
+    padding: 12px;
+    position: relative;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.8);
+  }
+
+  .tag-pill {
+    display: inline-block;
+    background: #14b8a6;
+    color: #000000;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .inp-mobile {
+    width: 100%;
+    background: #090f1d;
+    border: 3px solid #ffffff;
+    color: #facc15;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 10px;
+    text-align: center;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  .btn-act {
+    width: 100%;
+    background: #000000;
+    color: #facc15;
+    border: 3px solid #facc15;
+    padding: 12px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.08s;
+  }
+  .btn-act:active { transform: scale(0.96); background: #facc15; color: #000; }
+  .btn-act.cyan { color: #14b8a6; border-color: #14b8a6; }
+  .btn-act.cyan:active { background: #14b8a6; color: #000; }
+  .btn-act.green { color: #10b981; border-color: #10b981; background: rgba(16,185,129,0.15); }
+
+  /* КАТСЦЕНА */
+  .cutscene-viewport {
+    width: 100%;
+    height: 235px;
+    border: 3px solid #ffffff;
+    background: #060b16;
+    position: relative;
+    overflow: hidden;
+  }
+  #cutscene-canvas { width: 100%; height: 100%; display: block; }
+
+  .ut-dialog {
+    width: 100%;
+    min-height: 118px;
+    background: #000000;
+    border: 3px solid #ffffff;
+    padding: 9px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .ut-portrait {
+    width: 70px;
+    height: 70px;
+    border: 2px solid #ffffff;
+    background: #0f172a;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .ut-portrait.talking canvas {
+    animation: bounceTalk 0.14s infinite alternate;
+  }
+  @keyframes bounceTalk {
+    from { transform: translateY(0); }
+    to { transform: translateY(-4px) scale(1.05); }
+  }
+  .ut-speech-area { flex: 1; text-align: left; }
+  .ut-speaker {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #facc15;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .ut-text {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #ffffff;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* ВЕРХНИЙ HUD */
+  .hud-panel {
+    width: 100%;
+    background: #000;
+    border: 3px solid #fff;
+    padding: 6px 8px;
+  }
+  .hud-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .bar-lbl {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    width: 54px;
+    color: #f59e0b;
+  }
+  .bar-track {
+    flex: 1;
+    height: 15px;
+    background: #3b0712;
+    border: 2px solid #ffffff;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ef4444, #facc15);
+    transition: width 0.15s;
+  }
+  /* Отметки фаз на HP баре (75%, 50%, 25%) */
+  .phase-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(255,255,255,0.75);
+    z-index: 3;
+  }
+  .bar-val {
+    font-size: 10px;
+    font-weight: 800;
+    min-width: 92px;
+    text-align: right;
+  }
+
+  /* ГЛАВНАЯ БОЕВАЯ АРЕНА */
+  #arena {
+    width: 100%;
+    flex: 1;
+    margin: 5px 0;
+    background: radial-gradient(circle at center, #0f172a 0%, #030712 100%);
+    border: 3px solid #ffffff;
+    position: relative;
+    overflow: hidden;
+  }
+  #arena.boost-mode {
+    border-color: #10b981;
+    box-shadow: inset 0 0 28px rgba(16, 185, 129, 0.4);
+  }
+  #arena.shield-mode {
+    border-color: #38bdf8;
+    box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.4);
+  }
+
+  /* БОСС */
+  #boss-actor {
+    position: absolute;
+    width: 124px;
+    height: 124px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: left 0.42s ease, top 0.42s ease, transform 0.05s;
+    z-index: 6;
+    cursor: pointer;
+  }
+  #boss-actor:active { transform: scale(0.88); }
+  .boss-msg {
+    background: #ffffff;
+    color: #000000;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border: 2px solid #000;
+    margin-bottom: 3px;
+    white-space: nowrap;
+  }
+  .boss-frame {
+    width: 86px;
+    height: 86px;
+    background: #090f1d;
+    border: 3px solid #f59e0b;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  #boss-actor.shielded .boss-frame {
+    border-color: #38bdf8;
+    box-shadow: 0 0 20px #38bdf8;
+  }
+
+  /* ШКАЛА ПРИЦЕЛЬНОГО ВЫСТРЕЛА С ПЕРЕЗАРЯДКОЙ */
+  .ut-aim-bar {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    height: 32px;
+    background: #000;
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    z-index: 10;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .ut-aim-bar.reloading {
+    border-color: #475569;
+    opacity: 0.65;
+  }
+  .aim-zone-yellow {
+    position: absolute;
+    left: 28%;
+    width: 44%;
+    height: 100%;
+    background: rgba(245, 158, 11, 0.22);
+  }
+  .aim-zone-green {
+    position: absolute;
+    left: 43%;
+    width: 14%;
+    height: 100%;
+    background: rgba(16, 185, 129, 0.5);
+    border-left: 2px solid #10b981;
+    border-right: 2px solid #10b981;
+  }
+  #aim-cursor {
+    position: absolute;
+    left: 0%;
+    width: 6px;
+    height: 100%;
+    background: #ffffff;
+    box-shadow: 0 0 8px #fff;
+  }
+  .aim-hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #ffffff;
+    pointer-events: none;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  /* СПЕЦ-СПОСОБНОСТИ И 4 ЗАВОДА */
+  .skills-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .skill-btn {
+    background: #090d16;
+    border: 2px solid #334155;
+    color: #64748b;
+    padding: 4px 2px;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+  }
+  .skill-btn.ready {
+    border-color: #10b981;
+    color: #10b981;
+    background: rgba(16,185,129,0.14);
+  }
+
+  .factories-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .f-box {
+    background: #000;
+    border: 2px solid #334155;
+    padding: 5px 7px;
+    text-align: left;
+    color: #94a3b8;
+    position: relative;
+    cursor: pointer;
+  }
+  .f-box.affordable { border-color: #facc15; color: #fff; }
+  .f-box.frozen {
+    border-color: #38bdf8 !important;
+    background: #082f49 !important;
+    color: #fff !important;
+    animation: shake 0.35s infinite;
+  }
+  .f-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    color: #facc15;
+  }
+  .f-sub {
+    font-size: 9px;
+    color: #cbd5e1;
+    margin: 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .f-price { font-size: 9.5px; font-weight: 800; color: #14b8a6; }
+
+  .pop-item {
+    position: absolute;
+    padding: 4px 7px;
+    background: #000;
+    border: 2px solid #14b8a6;
+    color: #14b8a6;
+    font-size: 10px;
+    font-weight: 800;
+    z-index: 8;
+    cursor: pointer;
+  }
+  .float-lbl {
+    position: absolute;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: #ef4444;
+    text-shadow: 2px 2px 0 #000;
+    pointer-events: none;
+    z-index: 25;
+    animation: riseFade 0.65s ease-out forwards;
+    white-space: nowrap;
+  }
+  .float-lbl.crit { color: #facc15; font-size: 12px; }
+  .float-lbl.cash { color: #10b981; font-size: 9.5px; }
+  @keyframes riseFade { to { transform: translateY(-42px); opacity: 0; } }
+
+  /* ПОЛНОСТЬЮ НЕПРОЗРАЧНЫЙ ЭКРАН МИНИ-ИГР (НИЧЕГО НЕ ПРОСВЕЧИВАЕТ СЗАДИ!) */
+  #minigame-overlay {
+    position: absolute;
+    inset: 0;
+    background: #030712;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+    text-align: center;
+  }
+  .mg-top-box {
+    border: 2px solid #334155;
+    background: #090f1d;
+    padding: 8px;
+  }
+  .mg-stats-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #000;
+    border: 2px solid #fff;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  #mg-canvas {
+    width: 100%;
+    height: 300px;
+    background: #040917;
+    border: 3px solid #ffffff;
+    display: block;
+    touch-action: none;
+  }
+  /* Кнопки управления поездом для 2-й мини-игры */
+  .train-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .track-btn {
+    background: #0f172a;
+    border: 3px solid #14b8a6;
+    color: #fff;
+    padding: 12px 4px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .track-btn:active { background: #14b8a6; color: #000; }
+
+  /* ВИДЕОЗВОНОК (100% НЕПРОЗРАЧНЫЙ) */
+  #call-screen {
+    position: absolute;
+    inset: 0;
+    background: #020617;
+    z-index: 45;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .video-call-card {
+    width: 100%;
+    border: 3px solid #10b981;
+    background: #091326;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #call-canvas {
+    width: 220px;
+    height: 165px;
+    border: 3px solid #ffffff;
+    background: #1e293b;
+    margin: 6px 0;
+  }
+
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-3px, 0, 0); }
+    20%, 80% { transform: translate3d(4px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+  }
+@media (max-height: 700px) {
+  #minigame-overlay { padding: 6px; gap: 4px; overflow-y:auto; justify-content:space-around; }
+  #mg-canvas { height: min(31dvh, 220px); flex-shrink: 0; }
+  .track-btn { padding: 8px 3px; }
+  .mg-top-box { padding: 5px; }
+  .cutscene-viewport { height: 30dvh; }
+}
+/* Главное лобби и общая таблица — без сторонних изображений. */
+#start-view, #win-view { overflow-y:auto; }
+#start-view .ut-frame { border:2px solid #36556b; background:linear-gradient(160deg,#10273a,#07101d 72%); box-shadow:0 18px 55px #0009,inset 0 0 35px #14b8a615; padding:16px; }
+#start-view .pixel-h1 { font-size:19px; line-height:1.5; letter-spacing:1px; margin:13px 0; }
+#start-view #title-canvas { width:100%; height:auto; max-height:150px; object-fit:fill; border:2px solid #3a6172!important; }
+#start-view .inp-mobile { background:#081623; border:2px solid #527782; }
+#start-view .tag-pill { background:#123d41;color:#77ead4;border:1px solid #2e887d; }
+#leaderboard-view { position:absolute; inset:0; z-index:70; background:#050d19; padding:12px; display:flex; flex-direction:column; gap:10px; overflow-y:auto; }
+.lb-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.lb-list { border:2px solid #39576a; background:#081827; flex:1; overflow:auto; min-height:100px; }
+.lb-row { display:flex; gap:8px; align-items:center; padding:10px 8px; border-bottom:1px solid #203d4c; font-size:12px; }
+.lb-row .rank { width:32px; color:#facc15; font-weight:900; }
+.lb-row .nick { flex:1; overflow-wrap:anywhere; text-align:left; }
+.lb-row .time { color:#6ee7c9; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.lb-status { font-size:11px; color:#a5bcc6; line-height:1.4; }
+</style>
+</head>
+<body>
+
+<div class="mobile-app">
+
+  <!-- ==================== 1. ЭКРАН СТАРТА ==================== -->
+  <div id="start-view" style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+    <div class="ut-frame" style="margin:auto 0; text-align:center;">
+      <div class="tag-pill">ПЕРМСКИЙ КРАЙ · ИНТЕРАКТИВНАЯ ИГРА</div>
+      <div class="pixel-h1">ПРИКАМЬЕ<br>ХИМПРОМ TALE</div>
+      <canvas id="title-canvas" width="260" height="115" aria-label="Пиксельный город, заводы и кот-директор"></canvas>
+      <p style="font-size:12px;color:#c6dce1;line-height:1.5;margin:10px 0;">Четыре предприятия. Три операции.<br><b style="color:#facc15">Одна битва за Прикамье.</b></p>
+      <input type="text" id="inp-nick" class="inp-mobile" placeholder="ВВЕДИ СВОЁ ИМЯ" maxlength="14" required aria-describedby="nick-error" autocomplete="nickname">
+      <div id="nick-error" role="alert" style="color:#fb7185;font-size:11px;min-height:16px;margin-bottom:4px;"></div>
+      <button class="btn-act" style="margin-bottom:7px;" onclick="beginCutscene(true)">▶ НАЧАТЬ ИГРУ · СО ЗВУКОМ</button>
+      <button class="btn-act cyan" style="margin-bottom:7px;padding:10px;font-size:11.5px;" onclick="beginCutscene(false)">▶ НАЧАТЬ БЕЗ ЗВУКА</button>
+      <button class="btn-act green" style="padding:10px;font-size:11.5px;" onclick="openLeaderboard()">🏆 ТАБЛИЦА ЛИДЕРОВ</button>
+      <div id="lobby-online-status" style="font-size:10px;color:#94a3b8;margin-top:9px;">Проверка подключения к таблице…</div>
+    </div>
+  </div>
+
+  <div id="leaderboard-view" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lb-top"><div><span class="tag-pill">ОБЩИЕ РЕЗУЛЬТАТЫ</span><h1 id="lb-title" class="pixel-h1" style="font-size:13px;text-align:left;">ТАБЛИЦА ЛИДЕРОВ</h1></div><button class="btn-act cyan" style="width:auto;padding:7px 9px;" onclick="closeLeaderboard()">✕</button></div>
+    <p class="lb-status">Лучшее время прохождения. Время включает мини-игры и звонки; начальная и победная катсцены не учитываются.</p>
+    <div id="lb-entries" class="lb-list" aria-live="polite"></div>
+    <div id="lb-message" class="lb-status" role="status"></div>
+    <button class="btn-act cyan" onclick="loadLeaderboard()">[ ↻ ОБНОВИТЬ ]</button>
+    <button class="btn-act" onclick="closeLeaderboard()">[ НАЗАД ]</button>
+  </div>
+
+  <!-- ==================== 2. КИНЕМАТОГРАФИЧНАЯ КАТСЦЕНА ==================== -->
+  <div id="cutscene-view" class="hidden" style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="tag-pill" id="cs-step-tag" style="margin:0;">СЦЕНА 1 / 4</span>
+      <button onclick="launchMainGame()" style="background:#000; color:#94a3b8; border:2px solid #475569; padding:4px 8px; font-family:inherit; font-size:10px;">ПРОПУСТИТЬ ⏭</button>
+    </div>
+
+    <div class="cutscene-viewport">
+      <canvas id="cutscene-canvas" width="380" height="235"></canvas>
+    </div>
+
+    <div class="ut-dialog">
+      <div class="ut-portrait" id="cs-portrait">
+        <canvas id="cs-port-cv" width="64" height="64"></canvas>
+      </div>
+      <div class="ut-speech-area">
+        <div class="ut-speaker" id="cs-speaker">КОТ-ДИРЕКТОР В КАСКЕ</div>
+        <div class="ut-text" id="cs-text"></div>
+      </div>
+    </div>
+
+    <button class="btn-act" id="cs-next-btn" onclick="advanceCutscene()">[ ДАЛЬШЕ ▶ ]</button>
+  </div>
+
+  <!-- ==================== 3. БОЕВОЙ ЭКРАН ==================== -->
+  <div id="battle-view" class="hidden" style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+    <div class="hud-panel">
+      <div class="hud-stats">
+        <span id="ui-cash" style="color:#10b981;">💰 50 млрд ₽</span>
+        <span id="ui-power" style="color:#14b8a6;">⚔️ Тап: 30 | Авто: 0/с</span>
+        <span id="ui-clock" style="color:#facc15;">⏱ 0:00</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-lbl">BOSS HP</span>
+        <div class="bar-track">
+          <div class="phase-marker" style="left:25%;"></div>
+          <div class="phase-marker" style="left:50%;"></div>
+          <div class="phase-marker" style="left:75%;"></div>
+          <div class="bar-fill" id="ui-boss-bar"></div>
+        </div>
+        <span class="bar-val" id="ui-boss-hp">120000 / 120000</span>
+      </div>
+      <div class="bar-row" style="margin-bottom:0;">
+        <span class="bar-lbl" style="color:#38bdf8;">ОРУДИЕ</span>
+        <div class="bar-track" style="height:10px; background:#0f172a;">
+          <div class="bar-fill" id="ui-gun-bar" style="background:#38bdf8; width:100%;"></div>
+        </div>
+        <span class="bar-val" id="ui-phase-txt" style="color:#38bdf8;">ФАЗА 1 / 4</span>
+      </div>
+    </div>
+
+    <!-- Боевая арена -->
+    <div id="arena">
+      <div id="boss-actor" onpointerdown="bossDirectTap(event)">
+        <div class="boss-msg" id="boss-speech">Вам не пробить мои тарифы!</div>
+        <div class="boss-frame">
+          <canvas id="boss-cv" width="76" height="76"></canvas>
+        </div>
+      </div>
+
+      <!-- Undertale Aim Bar с перезарядкой -->
+      <div class="ut-aim-bar" id="aim-bar-box" onpointerdown="triggerAimStrike(event)">
+        <div class="aim-zone-yellow"></div>
+        <div class="aim-zone-green"></div>
+        <div id="aim-cursor"></div>
+        <div class="aim-hint" id="aim-label">🎯 ВЫСТРЕЛ ОРУДИЯ: ТАПНИ В ЗЕЛЁНОЙ ЗОНЕ!</div>
+      </div>
+    </div>
+
+    <!-- Спец-удары и 4 завода -->
+    <div>
+      <div class="skills-row">
+        <button class="skill-btn" id="sk-0" onclick="useSkill(0)">🚂 ЭШЕЛОН<br><span id="sk-cd-0">LV 1+</span></button>
+        <button class="skill-btn" id="sk-1" onclick="useSkill(1)">🛡️ ФТОР Ф-40<br><span id="sk-cd-1">LV 1+</span></button>
+        <button class="skill-btn" id="sk-2" onclick="useSkill(2)">🚀 ЗАЛП АКМ<br><span id="sk-cd-2">LV 1+</span></button>
+        <button class="skill-btn" id="sk-3" onclick="useSkill(3)">💧 ДОТФ Х2<br><span id="sk-cd-3">LV 1+</span></button>
+      </div>
+
+      <div class="factories-grid">
+        <button class="f-box" id="f-card-0" onclick="upgradeFactory(0)">
+          <div class="f-head"><span>🚂 Уралкалий</span><span id="f-lv-0">LV 0</span></div>
+          <div class="f-sub" id="f-sub-0">Березники · 1954 г.</div>
+          <div class="f-price" id="f-pr-0">35 млрд ₽ (+110 ур/с)</div>
+        </button>
+        <button class="f-box" id="f-card-1" onclick="upgradeFactory(1)">
+          <div class="f-head"><span>🧪 ГалоПолимер</span><span id="f-lv-1">LV 0</span></div>
+          <div class="f-sub" id="f-sub-1">Пермь · 1942 г.</div>
+          <div class="f-price" id="f-pr-1">50 млрд ₽ (+160 ур/с)</div>
+        </button>
+        <button class="f-box" id="f-card-2" onclick="upgradeFactory(2)">
+          <div class="f-head"><span>🏭 Метафракс</span><span id="f-lv-2">LV 0</span></div>
+          <div class="f-sub" id="f-sub-2">Губаха · 1955 г.</div>
+          <div class="f-price" id="f-pr-2">75 млрд ₽ (+240 ур/с)</div>
+        </button>
+        <button class="f-box" id="f-card-3" onclick="upgradeFactory(3)">
+          <div class="f-head"><span>🛢️ Сибур-Химпром</span><span id="f-lv-3">LV 0</span></div>
+          <div class="f-sub" id="f-sub-3">Пермь · 1969 г.</div>
+          <div class="f-price" id="f-pr-3">45 млрд ₽ (Тап +35)</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== ЭКРАН МИНИ-ИГР (НА ЗАРАБОТОК МЛРД ₽) ==================== -->
+    <div id="minigame-overlay" class="hidden">
+      <div class="mg-top-box">
+        <div class="tag-pill" id="mg-badge">МИНИ-ИГРА · ЭКСПОРТНАЯ ВЫРУЧКА</div>
+        <div class="pixel-h1" id="mg-title" style="font-size:12px; margin:3px 0;">ПРОРЫВ МОРСКОЙ БЛОКАДЫ</div>
+        <div id="mg-desc" style="font-size:11px; color:#cbd5e1; line-height:1.3;"></div>
+      </div>
+
+      <div class="mg-stats-bar">
+        <span id="mg-left-stat" style="color:#ef4444;">❤️❤️❤️ БРОНЯ СУДНА</span>
+        <span id="mg-right-stat" style="color:#10b981;">💰 +0 млрд ₽</span>
+      </div>
+
+      <canvas id="mg-canvas" width="360" height="290"></canvas>
+
+      <!-- Панель переключения путей для ж/д мини-игры -->
+      <div id="mg-train-btns" class="train-controls hidden">
+        <button class="track-btn" onpointerdown="setTrainLane(trainLane - 1)">◀ НАЛЕВО</button>
+        <button class="track-btn" onpointerdown="setTrainLane(trainLane + 1)">НАПРАВО ▶</button>
+      </div>
+
+      <div style="font-size:12px; font-weight:800; color:#facc15;" id="mg-timer-txt">ОСТАЛОСЬ: 14.0 СЕК</div>
+    </div>
+
+    <!-- ==================== ЭКРАН ВИДЕОЗВОНКА ==================== -->
+    <div id="call-screen" class="hidden">
+      <div class="video-call-card">
+        <div style="width:100%; display:flex; justify-content:space-between; font-size:10px; color:#10b981; font-weight:800;">
+          <span id="vc-net">● WECHAT HD VIDEO</span>
+          <span>ЗАЩИЩЁННЫЙ КАНАЛ</span>
+        </div>
+        <div style="font-size:13px; font-weight:800; color:#facc15; margin-top:4px;" id="vc-header">ВХОДЯЩИЙ ВИДЕОВЫЗОВ</div>
+        <canvas id="call-canvas" width="220" height="165"></canvas>
+        <div style="font-size:10.5px; color:#94a3b8;" id="vc-location">Прямое включение</div>
+      </div>
+
+      <div class="ut-dialog">
+        <div class="ut-portrait" id="vc-mini-port">
+          <canvas id="vc-port-cv" width="64" height="64"></canvas>
+        </div>
+        <div class="ut-speech-area">
+          <div class="ut-speaker" id="vc-speaker">ТОВАРИЩ ЧЖАН (ПЕКИН)</div>
+          <div class="ut-text" id="vc-speech"></div>
+        </div>
+      </div>
+
+      <button class="btn-act green" id="vc-btn" onclick="onCallButtonTap()">
+        [ 📞 ОТВЕТИТЬ НА ВИДЕОЗВОНОК ]
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Завершающая анимированная сцена перед результатом -->
+  <div id="victory-scene-view" class="hidden" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span class="tag-pill" id="victory-scene-tag">ФИНАЛ · 1 / 3</span>
+      <button onclick="finishVictoryScene()" style="background:#000;color:#94a3b8;border:2px solid #475569;padding:6px 8px;font-family:inherit;font-size:10px;">ПРОПУСТИТЬ ⏭</button>
+    </div>
+    <div class="cutscene-viewport"><canvas id="victory-scene-canvas" width="380" height="235" style="width:100%;height:100%;display:block;"></canvas></div>
+    <div class="ut-dialog">
+      <div class="ut-portrait" id="victory-portrait"><canvas id="victory-port-cv" width="64" height="64"></canvas></div>
+      <div class="ut-speech-area"><div class="ut-speaker" id="victory-speaker"></div><div class="ut-text" id="victory-text"></div></div>
+    </div>
+    <button class="btn-act" id="victory-next" onclick="advanceVictoryScene()">[ ДАЛЬШЕ ▶ ]</button>
+  </div>
+
+  <!-- ==================== 4. ПОБЕДА ==================== -->
+  <div id="win-view" class="hidden" style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+    <div class="ut-frame" style="margin:auto 0; text-align:center;">
+      <div class="tag-pill">МИССИЯ ВЫПОЛНЕНА!</div>
+      <div class="pixel-h1" style="color:#10b981; text-shadow:2px 2px 0 #065f46;">ПОБЕДА ПРИКАМЬЯ!<br>7,4% ХИМПРОМА РФ</div>
+      <div id="win-summary" style="font-size:12px; font-weight:800; color:#facc15; margin:6px 0;"></div>
+
+      <div id="leaderboard-box" style="border:2px solid #fff; margin:8px 0; font-size:11.5px; text-align:left;"></div>
+
+      <p style="font-size:11px; color:#cbd5e1; line-height:1.4; margin:8px 0 12px;">
+        Три механизма устойчивости Пермского края:<br>
+        <b>1. Глубокая переработка · 2. Логистическая автономия · 3. Глобальный экспорт</b><br>
+        <span style="color:#14b8a6;">Тростин А.Е. | Литвин В.А. | Протасов А.Д. | Кирьянова К.Н.</span>
+      </p>
+
+      <div id="score-save-status" role="status" style="color:#94a3b8;font-size:11px;margin:8px 0;"></div>
+      <button id="retry-score" class="btn-act cyan hidden" style="margin-bottom:6px;padding:8px;font-size:11px;" onclick="saveScore(true)">[ ПОВТОРИТЬ ОТПРАВКУ ]</button>
+      <button class="btn-act green" style="margin-bottom:6px;" onclick="openLeaderboard()">[ 🏆 ТАБЛИЦА ЛИДЕРОВ ]</button>
+      <button class="btn-act" style="margin-bottom:6px;" onclick="launchMainGame()">[ 🔄 СЫГРАТЬ ЕЩЁ РАЗ ]</button>
+      <button class="btn-act cyan" style="padding:8px;" onclick="returnToLobby()">[ В ГЛАВНОЕ МЕНЮ ]</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* Общая таблица: вставьте ПУБЛИЧНЫЙ publishable-ключ Supabase (sb_publishable_...).
+   Никогда не вставляйте service_role, secret key или пароль базы! */
+const LEADERBOARD_CONFIG = {
+  url: "https://sefohqymwduolisqyllr.supabase.co",
+  anonKey: 'sb_publishable__uIH8mBEwW5JGYxVip41_w_g54rTB0E'
+};
+let currentScore = null;
+function publicKeyIsSafe(key) {
+  if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return true;
+  try { const part=key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    return JSON.parse(atob(part)).role === 'anon';
+  } catch(e) { return false; }
+}
+function boardConfigured() {
+  return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(LEADERBOARD_CONFIG.url.trim()) && publicKeyIsSafe(LEADERBOARD_CONFIG.anonKey.trim());
+}
+function boardEndpoint(query='') {
+  return LEADERBOARD_CONFIG.url.trim().replace(/\/$/,'') + '/rest/v1/game_results' + query;
+}
+function boardHeaders() {
+  const key=LEADERBOARD_CONFIG.anonKey.trim();
+  const headers={'apikey':key,'Content-Type':'application/json'};
+  if(!key.startsWith('sb_publishable_')) headers.Authorization='Bearer '+key;
+  return headers;
+}
+function scoreId() {
+  // Идентификатор сохраняется при повторной отправке, не создавая дубликаты.
+  if (globalThis.crypto && typeof crypto.randomUUID==='function') return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);
+  });
+}
+function returnToLobby() {
+  document.getElementById('win-view').classList.add('hidden');
+  document.getElementById('start-view').classList.remove('hidden');
+  closeLeaderboard(); updateLobbyStatus();
+}
+function updateLobbyStatus() {
+  const el=document.getElementById('lobby-online-status');
+  if(el) el.textContent=boardConfigured()?'🌐 Общий рейтинг включён':'⚠ Общий рейтинг ещё не подключён';
+}
+function openLeaderboard() {
+  document.getElementById('leaderboard-view').classList.remove('hidden');
+  loadLeaderboard();
+}
+function closeLeaderboard() { document.getElementById('leaderboard-view').classList.add('hidden'); }
+async function loadLeaderboard() {
+  const box=document.getElementById('lb-entries'),msg=document.getElementById('lb-message');
+  box.replaceChildren(); msg.textContent='';
+  if(!boardConfigured()) {msg.textContent='Общая таблица пока не подключена. Вставьте публичный ключ Supabase (publishable или anon).';return;}
+  msg.textContent='Загружаем результаты…';
+  try {
+    const response=await fetch(boardEndpoint('?select=nickname,duration_seconds&order=duration_seconds.asc,created_at.asc&limit=20'),{headers:boardHeaders()});
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    const rows=await response.json();
+    if(!Array.isArray(rows)) throw new Error('Неверный ответ');
+    if(!rows.length) {msg.textContent='Пока нет результатов. Стань первым!';return;}
+    rows.forEach((entry,i)=>{
+      const row=document.createElement('div');row.className='lb-row';
+      const rank=document.createElement('span');rank.className='rank';rank.textContent='#'+(i+1);
+      const name=document.createElement('span');name.className='nick';name.textContent=String(entry.nickname);
+      const value=document.createElement('span');value.className='time';value.textContent=formatClock(Number(entry.duration_seconds));
+      row.append(rank,name,value);box.appendChild(row);
+    });
+    msg.textContent='Показаны 20 лучших результатов. Нажми «Обновить», чтобы получить свежие данные.';
+  } catch(e) {msg.textContent='Не удалось загрузить таблицу. Проверь интернет и настройки базы, затем нажми «Обновить».';}
+}
+async function saveScore(retry=false) {
+  const record=currentScore,status=document.getElementById('score-save-status'),retryBtn=document.getElementById('retry-score');
+  if(!record || record.saving || record.saved) return;
+  if(!boardConfigured()) {status.textContent='Результат не отправлен: общая таблица ещё не подключена.'; retryBtn.classList.add('hidden');return;}
+  record.saving=true;status.textContent='Отправляем результат в общую таблицу…';retryBtn.classList.add('hidden');
+  try {
+    const response=await fetch(boardEndpoint(),{method:'POST',headers:{...boardHeaders(),'Prefer':'return=minimal'},body:JSON.stringify({id:record.id,nickname:record.name,duration_seconds:record.seconds})});
+    // Код 409 может означать повтор той же записи после обрыва ответа.
+    if(response.status===409) {
+      const body=await response.json().catch(()=>({}));
+      if(body.code!=='23505') throw new Error('HTTP 409');
+    } else if(!response.ok) throw new Error('HTTP '+response.status);
+    record.saved=true;
+    if(currentScore===record) status.textContent='✓ Результат сохранён в общей таблице.';
+  }catch(e){
+    if(currentScore===record){status.textContent='Не удалось сохранить результат. Проверь интернет и повтори отправку.';retryBtn.classList.remove('hidden');}
+  }finally{record.saving=false;}
+}
+updateLobbyStatus();
+
+/* ============================================================================
+   1. НАСТОЯЩИЙ ПИКСЕЛЬ-АРТ ДВИЖОК (МАТРИЧНЫЕ СПРАЙТЫ 12x12 И 16x16)
+   ============================================================================ */
+const PALETTE = {
+  '.': null,
+  'W': '#ffffff',
+  'K': '#090d16',
+  'G': '#94a3b8',
+  'S': '#cbd5e1',
+  'O': '#f97316', // Каска Уралкалия
+  'Y': '#facc15', // Золото
+  'B': '#0284c7', // Синий / Очки
+  'C': '#38bdf8', // Голубой
+  'R': '#ef4444', // Красный
+  'D': '#991b1b', // Тёмно-красный
+  'E': '#10b981', // Изумрудный
+  'T': '#14b8a6', // Бирюзовый
+  'F': '#fde68a', // Кожа лица
+  'M': '#f43f5e', // Розовый калий
+  'P': '#a855f7'  // Фиолетовый
+};
+
+const SPRITES = {
+  // Кот-директор в оранжевой каске со Слайда 6
+  cat: [
+    "....OOOOOO....",
+    "...OOOOOOOO...",
+    "..OOOYOOYOOO..",
+    "..SSSSSSSSSS..",
+    "..GKSSSSSSKG..",
+    "..SSBBSSBBSS..",
+    "..SSBBWWBBSS..",
+    "..SSSSMMSSSS..",
+    "..SSKKKKKKSS..",
+    "...SSSSSSSS...",
+    "..OOOKKKKOOO..",
+    "..OOOKKKKOOO.."
+  ],
+  // Пёс-лаборант со Слайда 3 (7.4% ВРП)
+  dog: [
+    "...SSSSSSSS...",
+    "..GSSSSSSSSG..",
+    "..GCCCCCCCCG..",
+    "..GCCKSSKCCG..",
+    "..SSSSKKSSSS..",
+    "..SSGGGGGGSS..",
+    "...SSSSSSSS...",
+    "..WWWWTTWWWW..",
+    "..WWWWTTWWWW..",
+    "..WWKWWWWKWW..",
+    "..WWWWWWWWWW..",
+    "..WWWWWWWWWW.."
+  ],
+  // Товарищ Чжан (Пекин, Торгпред КНР)
+  china: [
+    "...KKKKKKKK...",
+    "..KKKKKKKKKK..",
+    "..KKFFFFFFKK..",
+    "..FFFFFFFFFFFF",
+    "..FFKKFFKKFF..",
+    "..FFFFFFFFFF..",
+    "..FFFFDDFFFF..",
+    "...FFFFFFFF...",
+    "..KKKWWWWKKK..",
+    "..KKKWRRWKKK..",
+    "..KKKKRRKKKK..",
+    "..KKKKRRKKKK.."
+  ],
+  // Капитан Балтийского Терминала СПб
+  captain: [
+    "...WWWWWWWW...",
+    "..WWWWYYWWWW..",
+    "..KKKKKKKKKK..",
+    "..FFFFFFFFFF..",
+    "..FFKKFFKKFF..",
+    "..FFFFFFFFFF..",
+    "..GGGGGGGGGG..",
+    "..GGGWWWWGGG..",
+    "..BBBBBBBBBB..",
+    "..YYBBBBBBYY..",
+    "..BBBBBBBBBB..",
+    "..BBBBBBBBBB.."
+  ],
+  // Босс Санкций (3 стадии)
+  boss1: [
+    ".YY........YY.",
+    ".YY.DDDDDD.YY.",
+    "..DDDDDDDDDD..",
+    "..DDYYDDYYDD..",
+    "..DDYYDDYYDD..",
+    "..DDDDDDDDDD..",
+    "..DDKKKKKKDD..",
+    "..DDKWWWWKDD..",
+    "...DDDDDDDD...",
+    ".KKKKRRRRKKKK.",
+    ".KKKKRRRRKKKK.",
+    "..KKKKKKKKKK.."
+  ],
+  boss2: [
+    ".CC........CC.",
+    ".CC.RRRRRR.CC.",
+    "..RRRRRRRRRR..",
+    "..RRCCRRCCRR..",
+    "..RRCKRRCKRR..",
+    "..RRRRRRRRRR..",
+    "..RRKKKKKKRR..",
+    "..RRKYYYYKRR..",
+    "...RRRRRRRR...",
+    ".KKKKCCCCKKKK.",
+    ".KKKKCCCCKKKK.",
+    "..KKKKKKKKKK.."
+  ],
+  boss3: [
+    ".RR.YYYYYY.RR.",
+    ".RRRRRRRRRRRR.",
+    "..RRWWRRWWRR..",
+    "..RRWKRRWKRR..",
+    "..RRRRRRRRRR..",
+    "..RRKKKKKKRR..",
+    "..RRKRRRRKRR..",
+    "..RRKKKKKKRR..",
+    "...RRRRRRRR...",
+    ".DDDDYYYYDDDD.",
+    ".DDDDYYYYDDDD.",
+    "..DDDDDDDDDD.."
+  ],
+  // Сухогруз Прикамья (для морской мини-игры)
+  ship: [
+    ".....WWWW.....",
+    "....WWBBWW....",
+    "...TTTTTTTT...",
+    "..EEEEEEEEEE..",
+    ".TTTTTTTTTTTT.",
+    ".KKKKKKKKKKKK.",
+    "..RRRRRRRRRR..",
+    "...RRRRRRRR..."
+  ],
+  // Морская рогатая мина (вместо тупого красного квадрата!)
+  mine: [
+    "..R...RR...R..",
+    "...R.KKKK.R...",
+    "..KKKKKKKKKK..",
+    ".KKKKRRRRKKKK.",
+    ".KKKRRRRRRKKK.",
+    ".KKKKRRRRKKKK.",
+    "..KKKKKKKKKK..",
+    "...R.KKKK.R...",
+    "..R...RR...R.."
+  ],
+  // Экспортный контейнер Прикамья (вместо зелёного квадрата!)
+  crate: [
+    ".YYYYYYYYYYYY.",
+    ".YEEEEEEEEEEY.",
+    ".YETTTTTTTTEY.",
+    ".YETWWWWWWTTE.",
+    ".YETTTTTTTTEY.",
+    ".YEEEEEEEEEEY.",
+    ".YYYYYYYYYYYY."
+  ],
+  // Вагон-минераловоз Уралкалия
+  wagon: [
+    "..MMMMMMMMMM..",
+    ".MMMMMMMMMMMM.",
+    ".OOOOOOOOOOOO.",
+    ".OOWWOOOOWWOO.",
+    ".OOOOOOOOOOOO.",
+    ".KKKKKKKKKKKK.",
+    "..KKK....KKK.."
+  ]
+};
+
+function drawMatrix(ctx, key, x, y, scale = 4) {
+  const mat = SPRITES[key];
+  if (!mat) return;
+  for (let r = 0; r < mat.length; r++) {
+    const row = mat[r];
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c];
+      const col = PALETTE[ch];
+      if (col) {
+        ctx.fillStyle = col;
+        ctx.fillRect(x + c * scale, y + r * scale, scale, scale);
+      }
+    }
+  }
+}
+
+function renderPortraitCanvas(canvasId, spriteKey, bgHex = '#0f172a') {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  drawMatrix(ctx, spriteKey, 4, 4, 4.5);
+}
+
+/* ============================================================================
+   2. АУДИО-ДВИЖОК (8-БИТНЫЙ САУНДТРЕК И ЗВУКОВЫЕ ЭФФЕКТЫ)
+   ============================================================================ */
+let audioCtx = null, soundEnabled = false, bgmTimer = null, speechTimer = null, ringInterval = null;
+let bgmStep = 0;
+const melodyNotes = [146.8, 146.8, 293.7, 220.0, 207.7, 196.0, 174.6, 146.8, 174.6, 196.0];
+
+function initSound() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, type = 'square', dur = 0.08, vol = 0.1) {
+  if (!soundEnabled || !audioCtx) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  g.gain.setValueAtTime(vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+
+function startBGM() {
+  stopBGM();
+  if (!soundEnabled) return;
+  bgmTimer = setInterval(() => {
+    if (paused && !inMiniGame) return;
+    const f = melodyNotes[bgmStep % melodyNotes.length];
+    const mult = bossPhase >= 3 ? 1.22 : (bossPhase === 2 ? 1.1 : 1);
+    playTone(f * mult, 'triangle', 0.14, 0.05);
+    if (bgmStep % 4 === 0) playTone(f * 2 * mult, 'square', 0.06, 0.025);
+    bgmStep++;
+  }, 190);
+}
+function stopBGM() { clearInterval(bgmTimer); }
+
+function speakUT(textId, portBoxId, text, pitch = 380) {
+  clearInterval(speechTimer);
+  const el = document.getElementById(textId);
+  const port = portBoxId ? document.getElementById(portBoxId) : null;
+  if (port) port.classList.add('talking');
+  const full = "* " + text;
+  el.textContent = "";
+  let i = 1;
+  speechTimer = setInterval(() => {
+    el.textContent = full.slice(0, i);
+    const ch = full[i - 1];
+    if (ch && ch !== ' ' && i % 2 === 0) {
+      playTone(pitch + (Math.random() * 70 - 35), 'square', 0.04, 0.08);
+    }
+    i++;
+    if (i > full.length) {
+      clearInterval(speechTimer);
+      if (port) port.classList.remove('talking');
+    }
+  }, 20);
+}
+
+/* ============================================================================
+   3. КИНЕМАТОГРАФИЧНЫЕ КАТСЦЕНЫ И СТАРТОВЫЙ ЭКРАН
+   ============================================================================ */
+let animFrame = 0;
+let csIndex = 0, playerNick = "Лидер Прикамья";
+
+function renderTitleScene() {
+  const cv = document.getElementById('title-canvas');
+  if (!cv || document.getElementById('start-view').classList.contains('hidden')) return;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#060c1a';
+  ctx.fillRect(0, 0, 260, 115);
+
+  // Звёздное небо над Камой
+  ctx.fillStyle = '#475569';
+  for (let i = 0; i < 16; i++) {
+    ctx.fillRect((i * 29 + animFrame) % 260, (i * 13) % 55, 2, 2);
+  }
+
+  // Силуэты заводов Перми, Березников и Губахи
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(15, 48, 45, 45);
+  ctx.fillRect(28, 24, 10, 24);
+  ctx.fillRect(190, 42, 50, 51);
+  ctx.fillRect(210, 20, 12, 22);
+
+  // Сферы метанола / АКМ в Губахе
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(85, 62, 24, 24);
+  ctx.fillRect(115, 62, 24, 24);
+
+  // Пиксельный состав Уралкалия
+  const tx = (animFrame * 3) % 320 - 60;
+  drawMatrix(ctx, 'wagon', tx, 72, 2.5);
+  drawMatrix(ctx, 'wagon', tx - 38, 72, 2.5);
+
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(0, 92, 260, 3);
+
+  // Кот в каске на переднем плане
+  drawMatrix(ctx, 'cat', 112, 16, 3.2);
+}
+
+const cutsceneSlides = [
+  {
+    tag: "СЦЕНА 1 / 4 · ИНДУСТРИАЛЬНЫЙ ФУНДАМЕНТ",
+    speaker: "КОТ-ДИРЕКТОР В ОРАНЖЕВОЙ КАСКЕ",
+    port: "cat",
+    pitch: 420,
+    text: "Пермский край даёт 7,4% всей химической продукции России! В Березниках «Уралкалий» выдаёт рекордные 13,2 млн тонн калия и держит парк из 8 000 вагонов."
+  },
+  {
+    tag: "СЦЕНА 2 / 4 · ВЫСОКИЕ ТЕХНОЛОГИИ И ЭКОЛОГИЯ",
+    speaker: "ПЁС-ЛАБОРАНТ (НАУЧНЫЙ ЦЕНТР)",
+    port: "dog",
+    pitch: 330,
+    text: "В Перми «ГалоПолимер» производит уникальный плавкий фторопласт Ф-40, а «Сибур-Химпром» выпускает 100 тыс. тонн эко-пластификатора ДОТФ! В Губахе «Метафракс» запустил комплекс АКМ."
+  },
+  {
+    tag: "СЦЕНА 3 / 4 · АТАКА БОССА САНКЦИЙ!",
+    speaker: "БОСС «ТАРИФНЫЙ & САНКЦИОННЫЙ БЛОК»",
+    port: "boss1",
+    pitch: 175,
+    text: "ХА-ХА-ХА! Я заминировал морские фарватеры, перекрыл ж/д стрелки и наложил 3 энергетических щита! У меня 120 000 HP — вам никогда не вывезти продукцию на экспорт!"
+  },
+  {
+    tag: "СЦЕНА 4 / 4 · ПЛАН ПРОРЫВА",
+    speaker: "КОТ-ДИРЕКТОР В ОРАНЖЕВОЙ КАСКЕ",
+    port: "cat",
+    pitch: 440,
+    text: "Прорвёмся! Зарабатывай миллиарды в морских и ж/д операциях, принимай видеозвонки из Пекина и порта СПб, качай все 4 завода и бей прицельно из орудия!"
+  }
+];
+
+function beginCutscene(withSound) {
+  const inp = document.getElementById('inp-nick').value.trim();
+  const input = document.getElementById('inp-nick');
+  if (!inp) { document.getElementById('nick-error').textContent = 'Введи имя, чтобы начать игру.'; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+  document.getElementById('nick-error').textContent = ''; input.removeAttribute('aria-invalid');
+  playerNick = inp;
+  soundEnabled = withSound;
+  if (withSound) { try { initSound(); } catch (e) { soundEnabled = false; } }
+
+  document.getElementById('start-view').classList.add('hidden');
+  document.getElementById('cutscene-view').classList.remove('hidden');
+  csIndex = 0;
+  showCutsceneSlide();
+}
+
+function showCutsceneSlide() {
+  const s = cutsceneSlides[csIndex];
+  document.getElementById('cs-step-tag').textContent = s.tag;
+  document.getElementById('cs-speaker').textContent = s.speaker;
+  renderPortraitCanvas('cs-port-cv', s.port, csIndex === 2 ? '#2a0810' : '#0f172a');
+
+  if (csIndex === 2) playTone(120, 'sawtooth', 0.4, 0.22);
+  else playTone(480, 'square', 0.12, 0.14);
+
+  speakUT('cs-text', 'cs-portrait', s.text, s.pitch);
+  const btn = document.getElementById('cs-next-btn');
+  btn.textContent = csIndex === cutsceneSlides.length - 1 ? "[ ⚔️ НАЧАТЬ БИТВУ ЗА ПРИКАМЬЕ! ]" : "[ ДАЛЬШЕ ▶ ]";
+}
+
+function advanceCutscene() {
+  csIndex++;
+  if (csIndex >= cutsceneSlides.length) launchMainGame();
+  else showCutsceneSlide();
+}
+
+function renderCutsceneViewport() {
+  const cv = document.getElementById('cutscene-canvas');
+  if (!cv || document.getElementById('cutscene-view').classList.contains('hidden')) return;
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+
+  ctx.fillStyle = csIndex === 2 ? '#23060e' : '#071124';
+  ctx.fillRect(0, 0, w, h);
+
+  // Звёзды и индустриальный горизонт
+  ctx.fillStyle = '#334155';
+  for (let i = 0; i < 20; i++) {
+    ctx.fillRect((i * 31 + animFrame) % w, (i * 19) % 90, 2, 2);
+  }
+
+  // Дальний план: Кама, индустриальный город и светящиеся окна.
+  ctx.fillStyle = csIndex === 2 ? '#3d1022' : '#132b40';
+  for (let i=0;i<11;i++) {
+    const bx=i*40-10, bh=20+(i*17)%48;
+    ctx.fillRect(bx,160-bh,31,bh);
+    ctx.fillStyle=csIndex===2?'#ad4c46':'#e5bb67';
+    for(let row=0;row<3;row++) for(let col=0;col<3;col++)
+      if((i+row+col)%3) ctx.fillRect(bx+5+col*8,160-bh+7+row*10,3,4);
+    ctx.fillStyle=csIndex===2?'#3d1022':'#132b40';
+  }
+  ctx.fillStyle = csIndex===2 ? '#531e30' : '#0b4054';
+  ctx.fillRect(0,192,w,43);
+  ctx.fillStyle = csIndex===2 ? '#9b3441' : '#1b6a78';
+  for(let i=0;i<8;i++) ctx.fillRect((i*53+animFrame*2)%420-20,201+(i%3)*8,25,2);
+
+  // Терриконы калия в Березниках (розовая гора со Слайда 5)
+  ctx.fillStyle = '#9f1239';
+  ctx.beginPath();
+  ctx.moveTo(20, 185);
+  ctx.lineTo(85, 110);
+  ctx.lineTo(150, 185);
+  ctx.fill();
+
+  // Заводские корпуса и колонны синтеза
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(240, 95, 110, 90);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(255, 50, 14, 45);
+  ctx.fillRect(290, 45, 14, 50);
+  ctx.fillRect(325, 55, 14, 40);
+
+  // Анимированный дым из труб
+  const dy = (animFrame * 2) % 30;
+  ctx.fillStyle = csIndex === 2 ? '#ef4444' : '#94a3b8';
+  ctx.fillRect(256, 38 - dy, 12, 10);
+  ctx.fillRect(291, 33 - dy, 12, 10);
+
+  // Поезд с вагонами Уралкалия
+  const tx = (animFrame * 4) % (w + 140) - 90;
+  drawMatrix(ctx, 'wagon', tx, 165, 3);
+  drawMatrix(ctx, 'wagon', tx - 45, 165, 3);
+  drawMatrix(ctx, 'wagon', tx - 90, 165, 3);
+
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(0, 188, w, 4);
+
+  // Монтажные подписи и кадрирование, разные для каждого эпизода.
+  ctx.fillStyle = 'rgba(0,0,0,.48)'; ctx.fillRect(0,0,w,24);
+  ctx.fillStyle = csIndex===2 ? '#fb7185' : '#a7f3d0';
+  ctx.font = 'bold 10px monospace';
+  ctx.fillText(['ПРИКАМЬЕ / ПРОИЗВОДСТВО','ЛАБОРАТОРИЯ / ПЕРЕРАБОТКА','ТРЕВОГА / КРИЗИС','ШТАБ / ПЛАН ДЕЙСТВИЙ'][csIndex],10,16);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0,h-12,w,12);
+
+  // Главный герой сцены по центру с плавной анимацией дыхания
+  const bob = Math.round(Math.sin(animFrame * 0.25) * 4);
+  if (csIndex === 0 || csIndex === 3) {
+    drawMatrix(ctx, 'cat', 155, 65 + bob, 6);
+  } else if (csIndex === 1) {
+    drawMatrix(ctx, 'dog', 155, 65 + bob, 6);
+    ctx.fillStyle = '#14b8a6';
+    ctx.font = 'bold 16px monospace';
+    ctx.fillText('7,4% ОБЪЁМА РФ', 125, 42);
+  } else if (csIndex === 2) {
+    if (animFrame % 6 < 2) {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(185, 0, 10, 80);
+    }
+    drawMatrix(ctx, 'boss1', 148, 55 + bob, 6.5);
+  }
+}
+
+setInterval(() => {
+  animFrame++;
+  renderTitleScene();
+  renderCutsceneViewport();
+  renderVideoCallCanvas();
+  renderVictorySceneCanvas();
+}, 60);
+
+/* ============================================================================
+   4. ГЛАВНЫЙ БОЕВОЙ ДВИЖОК (120 000 HP, ФАЗОВЫЕ ЩИТЫ, ПЕРЕЗАРЯДКА ОРУДИЯ)
+   ============================================================================ */
+const BOSS_MAX = 120000;
+let bossHP = BOSS_MAX, money = 50, tapPower = 30, elapsedSec = 0;
+let bossPhase = 1, paused = false, inMiniGame = false;
+let phaseElapsed = 0, gameStartedAt = 0, finished = false;
+const MIN_PHASE_SECONDS = 20;
+let shieldCount = 0, boostTimer = 0, lastTap = 0;
+
+// Перезарядка прицельного выстрела Undertale (нельзя спамить!)
+let gunCharge = 100; // 0..100%
+
+// Сюжетные рубежи на 75% (90 000), 50% (60 000) и 25% (30 000)
+let gate75Done = false, gate50Done = false, gate25Done = false;
+
+let aimPos = 0, aimDir = 1;
+let factories = [];
+let skillCD = [0, 0, 0, 0];
+let loopInt, bossMoveInt, bonusInt, hazardInt;
+
+const fConfig = [
+  { name: "Уралкалий", stages: ["Березники · 1954", "8000 вагонов", "Балтийский терминал", "Рекорд 13,2 млн т", "Экспорт в КНР 1,5 млн т", "Топ-5 калия мира"] },
+  { name: "ГалоПолимер", stages: ["Пермь · 1942", "Котельная на H2", "Фторопласт Ф-40", "Биржа ЦТС: к-та", "100+ видов спецхимии", "9% мирового рынка"] },
+  { name: "Метафракс", stages: ["Губаха · 1955", "1000+ контейнеров", "Комплекс АКМ", "Метанол и смолы", "Экспорт 50% выпуска", "20+ стран мира"] },
+  { name: "Сибур-Химпром", stages: ["Пермь · 1969", "Очистка 3 млн м³", "Полистирол Alphapor", "Комплекс ДОТФ", "100 тыс. т ДОТФ/год", "100% импортозамещение"] }
+];
+
+const bossTaunts = [
+  "Я заминировал Балтику!",
+  "Откуда 8000 своих вагонов?!",
+  "Зачем Губахе комплекс АКМ?!",
+  "Почему Пекин на линии?!",
+  "Ваш ДОТФ вытеснил весь импорт!"
+];
+
+function launchMainGame() {
+  clearInterval(speechTimer);
+  document.getElementById('start-view').classList.add('hidden');
+  document.getElementById('cutscene-view').classList.add('hidden');
+  document.getElementById('win-view').classList.add('hidden');
+  document.getElementById('victory-scene-view').classList.add('hidden');
+  document.getElementById('battle-view').classList.remove('hidden');
+  document.getElementById('minigame-overlay').classList.add('hidden');
+  document.getElementById('call-screen').classList.add('hidden');
+
+  bossHP = BOSS_MAX; money = 50; tapPower = 30; elapsedSec = 0;
+  bossPhase = 1; paused = false; inMiniGame = false;
+  phaseElapsed = 0; gameStartedAt = performance.now(); finished = false; lastTap = 0; aimPos = 0; aimDir = 1;
+  clearInterval(mgTimer); clearInterval(ringInterval);
+  document.getElementById('sea-pulse-btn')?.remove(); document.getElementById('sea-fire-btn')?.remove();
+  document.querySelectorAll("#arena .pop-item, #arena .float-lbl").forEach(el => el.remove());
+  shieldCount = 0; boostTimer = 0; gunCharge = 100;
+  gate75Done = false; gate50Done = false; gate25Done = false;
+  skillCD = [0, 0, 0, 0];
+
+  factories = [
+    { lv: 0, cost: 35, dps: 110, tapAdd: 12, frozen: false },
+    { lv: 0, cost: 50, dps: 160, tapAdd: 18, frozen: false },
+    { lv: 0, cost: 75, dps: 240, tapAdd: 25, frozen: false },
+    { lv: 0, cost: 45, dps: 90, tapAdd: 35, frozen: false }
+  ];
+
+  renderPortraitCanvas('boss-cv', 'boss1', '#090f1d');
+  document.getElementById('boss-actor').classList.remove('shielded');
+  document.getElementById('arena').className = '';
+
+  clearInterval(loopInt); clearInterval(bossMoveInt); clearInterval(bonusInt); clearInterval(hazardInt);
+  loopInt = setInterval(masterTick, 50);
+  bossMoveInt = setInterval(repositionBoss, 1050);
+  bonusInt = setInterval(spawnArenaBonus, 1300);
+  hazardInt = setInterval(bossSabotage, 8000);
+
+  repositionBoss();
+  syncHUD();
+  startBGM();
+}
+
+function calcTotalAutoDPS() {
+  return factories.reduce((s, f) => s + (f.frozen ? 0 : f.lv * f.dps), 0);
+}
+
+function masterTick() {
+  if (paused) return;
+  elapsedSec = (performance.now() - gameStartedAt) / 1000;
+  phaseElapsed += 0.05;
+
+  // Зарядка прицельного орудия (полный заряд за 2 секунды)
+  if (gunCharge < 100) {
+    gunCharge = Math.min(100, gunCharge + 2.5);
+  }
+
+  // Движение бегунка прицела Undertale
+  const speed = bossPhase >= 3 ? 3.2 : (bossPhase === 2 ? 2.6 : 2.0);
+  aimPos += aimDir * speed;
+  if (aimPos >= 96) { aimPos = 96; aimDir = -1; }
+  if (aimPos <= 2) { aimPos = 2; aimDir = 1; }
+  document.getElementById('aim-cursor').style.left = aimPos + '%';
+
+  for (let i = 0; i < 4; i++) {
+    if (skillCD[i] > 0) skillCD[i] = Math.max(0, skillCD[i] - 0.05);
+  }
+
+  if (boostTimer > 0) {
+    boostTimer = Math.max(0, boostTimer - 0.05);
+    if (boostTimer <= 0) document.getElementById('arena').classList.remove('boost-mode');
+  }
+
+  const dps = calcTotalAutoDPS();
+  const mult = boostTimer > 0 ? 1.6 : 1;
+  if (dps > 0) {
+    const shMult = shieldCount > 0 ? 0.2 : 1;
+    hurtBoss((dps * mult * shMult) * 0.05, false);
+    money += (dps * mult) * 0.0022;
+  } else {
+    money += 0.05;
+  }
+
+  if (!paused) hurtBoss(0, false); // разблокировать рубеж, если HP уже достигло щита
+  syncHUD();
+}
+
+/* ПРИЦЕЛЬНЫЙ ВЫСТРЕЛ ОРУДИЯ (С ПЕРЕЗАРЯДКОЙ!) */
+function triggerAimStrike(e) {
+  e.stopPropagation();
+  if (paused) return;
+
+  const lbl = document.getElementById('aim-label');
+  if (gunCharge < 100) {
+    playTone(140, 'sawtooth', 0.05, 0.08);
+    lbl.textContent = `⏳ ОРУДИЕ ЗАРЯЖАЕТСЯ (${Math.floor(gunCharge)}%)...`;
+    return;
+  }
+
+  gunCharge = 0; // Уходит на перезарядку 2 сек
+  const ba = document.getElementById('boss-actor');
+
+  if (aimPos >= 42 && aimPos <= 58) {
+    const critDmg = Math.round(tapPower * 4.5 + calcTotalAutoDPS() * 0.45);
+    money += 18;
+    playTone(720, 'square', 0.14, 0.18);
+    if (navigator.vibrate) navigator.vibrate(45);
+    lbl.textContent = "🔥 ТОЧНОЕ ПОПАДАНИЕ x4.5 (+18 млрд ₽)!";
+    if (shieldCount > 0) {
+      shieldCount = Math.max(0, shieldCount - 2);
+      checkShieldBreak();
+    }
+    hurtBoss(critDmg, true, ba.style.left, ba.style.top, `★ ЗАЛП -${critDmg}!`, 'crit');
+  } else if (aimPos >= 28 && aimPos <= 72) {
+    const midDmg = Math.round(tapPower * 2.0 + calcTotalAutoDPS() * 0.15);
+    money += 8;
+    playTone(440, 'square', 0.08, 0.12);
+    lbl.textContent = "⚡ КАСАТЕЛЬНЫЙ ВЫСТРЕЛ x2 (+8 млрд ₽)";
+    hurtBoss(midDmg, true, ba.style.left, ba.style.top, `-${midDmg}`);
+  } else {
+    playTone(130, 'sawtooth', 0.1, 0.14);
+    lbl.textContent = "❌ ПРОМАХ! ЖДИ ЗАРЯДКИ И БЕЙ В ЗЕЛЁНЫЙ ЦЕНТР!";
+  }
+}
+
+function bossDirectTap(e) {
+  e.stopPropagation();
+  if (paused) return;
+  const now = performance.now();
+  if (now - lastTap < 85) return;
+  lastTap = now;
+
+  const ba = document.getElementById('boss-actor');
+  if (shieldCount > 0) {
+    shieldCount--;
+    playTone(760, 'square', 0.06, 0.15);
+    checkShieldBreak();
+    return;
+  }
+
+  const dmg = Math.round(tapPower * (boostTimer > 0 ? 1.5 : 1));
+  money += 3;
+  playTone(260 + Math.random() * 80, 'square', 0.05, 0.09);
+  hurtBoss(dmg, true, ba.style.left, ba.style.top, `-${dmg}`);
+}
+
+function checkShieldBreak() {
+  const ba = document.getElementById('boss-actor');
+  if (shieldCount <= 0) {
+    ba.classList.remove('shielded');
+    document.getElementById('arena').classList.remove('shield-mode');
+    spawnFloatText(ba.style.left, ba.style.top, "ЩИТ ПРОБИТ!", "crit");
+  } else {
+    spawnFloatText(ba.style.left, ba.style.top, `ЩИТ: ${shieldCount}`, "cash");
+  }
+}
+
+/* АКТИВНЫЕ СПОСОБНОСТИ 4 ЗАВОДОВ */
+function useSkill(idx) {
+  if (paused || factories[idx].lv < 1 || skillCD[idx] > 0) return;
+  const ba = document.getElementById('boss-actor');
+  playTone(580, 'sawtooth', 0.2, 0.18);
+  if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+
+  if (idx === 0) {
+    skillCD[0] = 11;
+    const d = 1100 + factories[0].lv * 320;
+    hurtBoss(d, true, ba.style.left, ba.style.top, `🚂 ЭШЕЛОН -${d}!`, 'crit');
+  } else if (idx === 1) {
+    skillCD[1] = 12;
+    factories.forEach(f => f.frozen = false);
+    shieldCount = 0;
+    checkShieldBreak();
+    const d = 800 + factories[1].lv * 220;
+    hurtBoss(d, true, ba.style.left, ba.style.top, `🛡️ ЛАЗЕР Ф-40 -${d}!`, 'crit');
+  } else if (idx === 2) {
+    skillCD[2] = 14;
+    const d = 1500 + factories[2].lv * 400;
+    hurtBoss(d, true, ba.style.left, ba.style.top, `🚀 РЕАКТОР АКМ -${d}!`, 'crit');
+  } else if (idx === 3) {
+    skillCD[3] = 15;
+    boostTimer = 9;
+    money += 55;
+    document.getElementById('arena').classList.add('boost-mode');
+    spawnFloatText(ba.style.left, ba.style.top, `💧 ДОТФ +55 млрд ₽!`, 'cash');
+  }
+  syncHUD();
+}
+
+function upgradeFactory(idx) {
+  if (paused || finished) return;
+  const f = factories[idx];
+  if (f.frozen) {
+    f.frozen = false;
+    money += 10;
+    playTone(640, 'square', 0.08, 0.14);
+    const ba = document.getElementById('boss-actor');
+    spawnFloatText(ba.style.left, ba.style.top, "ЦЕХ РАЗМОРОЖЕН!", "cash");
+    syncHUD();
+    return;
+  }
+  if (money < f.cost) return;
+  money -= f.cost;
+  f.lv++;
+  tapPower += f.tapAdd;
+  f.cost = Math.round(f.cost * 1.44);
+  playTone(520, 'square', 0.1, 0.15);
+  syncHUD();
+}
+
+/* ============================================================================
+   5. ФАЗОВЫЕ РУБЕЖИ БОССА (БЕЗ ХАЛЯВНОГО УРОНА — ТОЛЬКО НА ЗАРАБОТОК МЛРД ₽!)
+   ============================================================================ */
+function hurtBoss(dmg, showTxt, x, y, txt, cls = '') {
+  if (paused || finished) return;
+  const thresholds = [90000, 60000, 30000, 0];
+  const floor = thresholds[bossPhase - 1];
+  // Не пропускаем сюжетные операции даже при очень сильном ударе.
+  bossHP = Math.max(floor, bossHP - Math.max(0, dmg) * 0.55);
+  if (showTxt && x && txt) spawnFloatText(x, y, txt.replace(/-\d+/, '-' + Math.round(dmg * 0.55)), cls);
+  if (bossHP > floor) return;
+  phaseElapsed = 0;
+  if (bossPhase === 1) {
+    gate75Done = true; bossPhase = 2; startSeaBlockadeMiniGame();
+  } else if (bossPhase === 2) {
+    gate50Done = true; bossPhase = 3;
+    renderPortraitCanvas('boss-cv', 'boss2', '#090f1d'); startVideoCall(0);
+  } else if (bossPhase === 3) {
+    gate25Done = true; bossPhase = 4;
+    renderPortraitCanvas('boss-cv', 'boss3', '#090f1d'); startVideoCall(1);
+  } else showVictory();
+}
+
+/* ============================================================================
+   6. МИНИ-ИГРА №1: «МОРСКОЙ ПРОРЫВ БАЛТИКИ» (ПИКСЕЛЬНЫЕ МИНЫ, ВЗРЫВЫ, 3 ЖИЗНИ!)
+   ============================================================================ */
+let mgTimer = null;
+
+// Синхронные волны с одной или двумя минами: по крайней мере один путь свободен.
+// Скорость объектов одинакова, волны разделены по времени.
+function startSeaBlockadeMiniGame() { startTreasureSea(); }
+
+// Свободное плавание: корабль следует за пальцем; орудие автоматически
+// стреляет по ближайшему пирату. Импульс отбрасывает ближайших врагов.
+function startTreasureSea() {
+  paused = true; inMiniGame = true;
+  const ov = document.getElementById('minigame-overlay');
+  const controls = document.getElementById('mg-train-btns');
+  const cv = document.getElementById('mg-canvas');
+  controls.classList.add('hidden'); ov.classList.remove('hidden');
+  document.getElementById('mg-badge').textContent = 'МИНИ-ИГРА 1 / 3 · МОРСКОЕ ПРИКЛЮЧЕНИЕ';
+  document.getElementById('mg-title').textContent = 'СОКРОВИЩА И ПИРАТЫ';
+  document.getElementById('mg-desc').textContent = 'Води пальцем по воде и собирай сундуки! Корабль стреляет сам, но пираты тоже стреляют: уклоняйся от красных снарядов или отбей их волной.';
+  document.getElementById('sea-pulse-btn')?.remove();
+  const pulseBtn = document.createElement('button');
+  pulseBtn.id = 'sea-pulse-btn'; pulseBtn.className = 'btn-act';
+  pulseBtn.style.cssText = 'padding:9px;border-color:#38bdf8;color:#7dd3fc;touch-action:manipulation';
+  cv.insertAdjacentElement('afterend', pulseBtn);
+  let ship = {x:180,y:220,tx:180,ty:220,hp:3,invul:0};
+  let treasure=[], pirates=[], bullets=[], enemyShots=[], particles=[];
+  let ticks=0, remaining=25, cash=0, cooldown=0, pulseFx=0, flash=0, note='', noteTime=0, stopped=false, nextPirateTick=24;
+  function msg(text) { note=text; noteTime=28; }
+  function burst(x,y,color,count=12) {
+    for(let i=0;i<count;i++) particles.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:18,color});
+  }
+  function finish() {
+    if(stopped) return; stopped=true; clearInterval(mgTimer);
+    cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;
+    pulseBtn.remove(); ov.classList.add('hidden'); paused=false; inMiniGame=false;
+    // При гибели сохраняем именно собранную выручку; бонус только за успешный рейс.
+    const reward=cash+(ship.hp>0?45:0); money+=reward;
+    const ba=document.getElementById('boss-actor');
+    spawnFloatText(ba.style.left,ba.style.top,`МОРСКОЙ РЕЙС +${reward} млрд ₽`,'cash'); syncHUD();
+  }
+  function move(e) {
+    const r=cv.getBoundingClientRect();
+    ship.tx=Math.max(19,Math.min(341,(e.clientX-r.left)/r.width*360));
+    ship.ty=Math.max(20,Math.min(270,(e.clientY-r.top)/r.height*290));
+  }
+  cv.onpointerdown=e=>{e.preventDefault(); move(e); if(cv.setPointerCapture) cv.setPointerCapture(e.pointerId);};
+  cv.onpointermove=e=>{if(e.buttons || e.pointerType==='touch') move(e);};
+  cv.onpointerup=cv.onpointercancel=()=>{};
+  cv.ontouchmove=null;
+  pulseBtn.onclick=()=>{
+    if(stopped||cooldown>0)return;
+    cooldown=100; pulseFx=14; let removed=0;
+    for(let i=pirates.length-1;i>=0;i--) {
+      let p=pirates[i];
+      if(Math.hypot(p.x-ship.x,p.y-ship.y)<95) {burst(p.x,p.y,'#facc15');pirates.splice(i,1);removed++;}
+    }
+    let cleared=0; for(let i=enemyShots.length-1;i>=0;i--) if(Math.hypot(enemyShots[i].x-ship.x,enemyShots[i].y-ship.y)<95){enemyShots.splice(i,1);cleared++;}
+    cash+=removed*15; msg(removed?`ВОЛНА: ${removed} КАТЕР(А) · +${removed*15} млрд ₽`:(cleared?'СНАРЯДЫ ОТБИТЫ!':'ВОЛНА АКТИВИРОВАНА!'));
+    playTone(280,'sawtooth',.2,.14);
+  };
+  clearInterval(mgTimer);
+  mgTimer=setInterval(()=>{
+    ticks++; remaining-=.05; if(cooldown>0)cooldown--; if(pulseFx>0)pulseFx--;if(flash>0)flash--;if(ship.invul>0)ship.invul--;if(noteTime>0)noteTime--;
+    const dx=ship.tx-ship.x,dy=ship.ty-ship.y,dist=Math.hypot(dx,dy), step=Math.min(7,dist);
+    if(dist>0){ship.x+=dx/dist*step;ship.y+=dy/dist*step;}
+    // Предметы появляются вдали от корабля, пираты — у границ поля.
+    if(ticks===1||ticks%55===0){
+      let x,y;for(let k=0;k<20;k++){x=30+Math.random()*300;y=25+Math.random()*235;if(Math.hypot(x-ship.x,y-ship.y)>65)break;}
+      treasure.push({x,y,age:0}); if(treasure.length>5) treasure.shift();
+    }
+    // Ещё на 10% больше пиратов относительно предыдущей версии.
+    if(ticks >= nextPirateTick){
+      nextPirateTick += 26 / 1.32;
+      let x,y,tries=0; do {let side=Math.floor(Math.random()*4);x=side===0?10:side===1?350:15+Math.random()*330;y=side===2?10:side===3?280:15+Math.random()*260;tries++;} while(Math.hypot(x-ship.x,y-ship.y)<100&&tries<16);
+      pirates.push({x,y,age:0,hp:2,seed:Math.random()*6,willFire:Math.random()<0.85});
+    }
+    // Автопушка с видимой трассой, не требует третьего пальца на телефоне.
+    if(ticks%10===0&&pirates.length){
+      let nearest=pirates.reduce((a,b)=>Math.hypot(a.x-ship.x,a.y-ship.y)<Math.hypot(b.x-ship.x,b.y-ship.y)?a:b);
+      let ax=nearest.x-ship.x, ay=nearest.y-ship.y, len=Math.hypot(ax,ay)||1;
+      bullets.push({x:ship.x,y:ship.y,vx:ax/len*11,vy:ay/len*11,life:45});
+    }
+    for(let i=treasure.length-1;i>=0;i--){let tr=treasure[i];tr.age++;
+      if(Math.hypot(tr.x-ship.x,tr.y-ship.y)<24){cash+=25;msg('СУНДУК! +25 млрд ₽');burst(tr.x,tr.y,'#34d399');treasure.splice(i,1);playTone(700,'square',.1,.1);}
+    }
+    for(let i=pirates.length-1;i>=0;i--){let p=pirates[i];p.age++;
+      // Первая четверть секунды — предупреждение, затем катер преследует игрока.
+      if(p.age>5){let x=ship.x-p.x,y=ship.y-p.y,len=Math.hypot(x,y)||1;p.x+=x/len*2.2;p.y+=y/len*2.2;}
+      // Пираты стреляют по текущей позиции игрока: снаряд можно обойти.
+      if(p.willFire && p.age>=12 && (p.age-12)%30===0){
+        let x=ship.x-p.x,y=ship.y-p.y,len=Math.hypot(x,y)||1;
+        enemyShots.push({x:p.x,y:p.y,vx:x/len*4.5,vy:y/len*4.5,life:110});
+        playTone(240,'square',.04,.045);
+      }
+      if(p.age>5&&Math.hypot(p.x-ship.x,p.y-ship.y)<24){
+        pirates.splice(i,1);burst(p.x,p.y,'#fb7185');
+        if(!ship.invul){ship.hp--;ship.invul=24;flash=6;msg('ПИРАТЫ АТАКУЮТ! −1 ❤️');playTone(110,'sawtooth',.2,.16);if(navigator.vibrate)navigator.vibrate(80);}
+      }
+    }
+    for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];let ox=b.x,oy=b.y;b.x+=b.vx;b.y+=b.vy;b.life--;
+      // Проверка на отрезке, а не только в конце шага.
+      let victim=pirates.findIndex(p=>{let vx=b.x-ox,vy=b.y-oy,d=vx*vx+vy*vy,t=d?Math.max(0,Math.min(1,((p.x-ox)*vx+(p.y-oy)*vy)/d)):0;return Math.hypot(p.x-(ox+t*vx),p.y-(oy+t*vy))<14;});
+      if(victim!==-1){let p=pirates[victim];bullets.splice(i,1);p.hp--;burst(p.x,p.y,'#facc15',5);if(p.hp<=0){pirates.splice(victim,1);cash+=12;burst(p.x,p.y,'#facc15');msg('ПИРАТ ОТБИТ! +12 млрд ₽');}}
+      else if(b.life<=0||b.x<0||b.x>360||b.y<0||b.y>290)bullets.splice(i,1);
+    }
+    for(let i=enemyShots.length-1;i>=0;i--){
+      let b=enemyShots[i], ox=b.x, oy=b.y; b.x+=b.vx; b.y+=b.vy; b.life--;
+      let vx=b.x-ox,vy=b.y-oy,d=vx*vx+vy*vy,t=d?Math.max(0,Math.min(1,((ship.x-ox)*vx+(ship.y-oy)*vy)/d)):0;
+      if(Math.hypot(ship.x-(ox+t*vx),ship.y-(oy+t*vy))<16){
+        enemyShots.splice(i,1);
+        if(!ship.invul){ship.hp--;ship.invul=24;flash=6;burst(ship.x,ship.y,'#fb7185');msg('ПОПАДАНИЕ ПИРАТОВ! −1 ❤️');playTone(110,'sawtooth',.2,.16);if(navigator.vibrate)navigator.vibrate(80);}
+      }else if(b.life<=0||b.x<0||b.x>360||b.y<0||b.y>290)enemyShots.splice(i,1);
+    }
+    const c=cv.getContext('2d');c.fillStyle=flash?'#8b2637':'#08283b';c.fillRect(0,0,360,290);
+    c.fillStyle='#0d3f56';for(let y=0;y<290;y+=40)for(let x=0;x<360;x+=55)c.fillRect((x+(y%3)*8+ticks*2)%360,y,30,3);
+    // Рифы обозначают границы, но не наносят урон.
+    c.fillStyle='#1c5660';c.fillRect(0,0,360,5);c.fillRect(0,285,360,5);
+    // Сокровища: яркий золотой сундук в зелёном ореоле с плюсом.
+    for(let tr of treasure){
+      let x=tr.x,y=tr.y+Math.sin((ticks+tr.age)*.13)*2;
+      c.fillStyle='#075b46';c.beginPath();c.arc(x,y,19,0,Math.PI*2);c.fill();
+      c.fillStyle='#5b3219';c.fillRect(x-14,y-8,28,19);
+      c.fillStyle='#f6bd3f';c.fillRect(x-13,y-11,26,8);c.fillRect(x-12,y-2,24,11);
+      c.fillStyle='#9a5a1e';c.fillRect(x-9,y-1,3,10);c.fillRect(x+6,y-1,3,10);
+      c.fillStyle='#fff4ad';c.fillRect(x-3,y-3,6,7);
+      c.fillStyle='#b5ffdb';c.font='bold 9px monospace';c.textAlign='center';c.fillText('+25',x,y-20);
+    }
+    // Пират: вытянутый красный катер, тёмный флаг с черепом и красная метка.
+    for(let p of pirates){
+      let x=p.x,y=p.y;
+      c.fillStyle=p.age<=5?'#ffe46a':'#ff5967';
+      c.fillRect(x-2,y-29,4,5); c.fillRect(x-2,y-22,4,3);
+      c.fillStyle='#251421';c.fillRect(x-17,y-6,34,15);c.fillRect(x-12,y+9,24,5);
+      c.fillStyle='#e04450';c.fillRect(x-15,y-5,30,8);
+      c.fillStyle='#ff9c83';c.fillRect(x-9,y-3,18,3);
+      c.fillStyle='#e9e2dc';c.fillRect(x-1,y-20,2,16);
+      c.fillStyle='#171822';c.fillRect(x+1,y-21,14,10);
+      c.fillStyle='#fff';c.fillRect(x+5,y-19,6,4);c.fillRect(x+6,y-15,4,2);
+      c.fillStyle='#171822';c.fillRect(x+6,y-18,1,1);c.fillRect(x+9,y-18,1,1);
+    }
+    c.textAlign='start';
+    for(let b of bullets){c.fillStyle='#fff2a3';c.fillRect(b.x-3,b.y-3,6,6);}
+    for(let b of enemyShots){c.fillStyle='#ff425e';c.fillRect(b.x-5,b.y-5,10,10);c.fillStyle='#fff1a6';c.fillRect(b.x-2,b.y-2,4,4);}
+    if(!ship.invul||Math.floor(ship.invul/3)%2===0)drawMatrix(c,'ship',ship.x-21,ship.y-12,3);
+    if(pulseFx){c.strokeStyle='#67e8f9';c.lineWidth=3;c.beginPath();c.arc(ship.x,ship.y,95*(1-pulseFx/14),0,Math.PI*2);c.stroke();}
+    for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx;p.y+=p.vy;p.life--;c.fillStyle=p.color;c.fillRect(p.x,p.y,4,4);if(p.life<=0)particles.splice(i,1);}
+    document.getElementById('mg-left-stat').textContent='❤️'.repeat(Math.max(0,ship.hp))+'🖤'.repeat(3-Math.max(0,ship.hp))+' КОРАБЛЬ';
+    document.getElementById('mg-right-stat').textContent=`💰 +${cash} млрд ₽`;
+    document.getElementById('mg-timer-txt').textContent=noteTime?`${note} · ${Math.max(0,remaining).toFixed(0)}с`:`ОСТАЛОСЬ: ${Math.max(0,remaining).toFixed(1)} СЕК`;
+    pulseBtn.textContent=cooldown>0?`ВОЛНА ПЕРЕЗАРЯЖАЕТСЯ: ${(cooldown/20).toFixed(1)}с`:'🌊 ВОЛНА · ОТБИТЬ ПИРАТОВ И СНАРЯДЫ';
+    if(ship.hp<=0||remaining<=0)finish();
+  },50);
+}
+
+function startFairRoute(mode) {
+  paused = true; inMiniGame = true;
+  const ov = document.getElementById('minigame-overlay');
+  const controls = document.getElementById('mg-train-btns');
+  const cv = document.getElementById('mg-canvas');
+  const isSea = mode === 'sea';
+  ov.classList.remove('hidden'); controls.classList.remove('hidden');
+  document.getElementById('mg-badge').textContent = isSea ? 'МИНИ-ИГРА 1 / 3 · БАЛТИЙСКИЙ ФАРВАТЕР' : 'МИНИ-ИГРА 2 / 3 · ЖЕЛЕЗНАЯ ДОРОГА';
+  document.getElementById('mg-title').textContent = isSea ? 'МОРСКОЙ БОЙ · ЗАЩИТА КОНВОЯ' : 'ЭШЕЛОН ПЕРМЬ — ПЕКИН';
+  document.getElementById('mg-desc').textContent = isSea ? 'Выбирай курс и стреляй по красным кораблям. Мины не уничтожаются — обходи их! Грузы и попадания приносят деньги.' : 'Переключай путь кнопками влево и вправо: за нажатие вагон переходит только на соседний путь. Собирай грузы и объезжай преграды.';
+  trainLane = 1;
+  let hp = 3, cash = 0, remaining = 14, ticks = 0, flash = 0, invul = 0;
+  let items = [], particles = [], shots = [], note = '', shooting = false, reload = 0;
+  const laneX = [65, 180, 295], targetY = 225, speed = isSea ? 6.5 : 8.05;
+  // Кнопка появляется только в морском бою; удержание даёт очередь.
+  document.getElementById('sea-fire-btn')?.remove();
+  let fireBtn = null;
+  if (isSea) {
+    fireBtn = document.createElement('button');
+    fireBtn.id = 'sea-fire-btn'; fireBtn.className = 'btn-act';
+    fireBtn.style.cssText = 'padding:9px; background:#422514; color:#ffdb78; border-color:#f59e0b; touch-action:none';
+    fireBtn.textContent = 'ОГОНЬ · НАЖМИ ИЛИ УДЕРЖИВАЙ';
+    controls.insertAdjacentElement('afterend', fireBtn);
+    fireBtn.onpointerdown = e => { e.preventDefault(); shooting = true; if (fireBtn.setPointerCapture) fireBtn.setPointerCapture(e.pointerId); };
+    fireBtn.onpointerup = fireBtn.onpointercancel = fireBtn.onlostpointercapture = () => { shooting = false; };
+  }
+  cv.onpointermove = null; cv.ontouchmove = null;
+  cv.onpointerdown = e => {
+    const rect = cv.getBoundingClientRect();
+    setTrainLane(Math.max(0, Math.min(2, Math.floor((e.clientX - rect.left) / rect.width * 3))));
+  };
+  clearInterval(mgTimer);
+  mgTimer = setInterval(() => {
+    remaining -= .05; ticks++; if (flash) flash--; if (invul) invul--;
+    if (reload > 0) reload--;
+    if (isSea && shooting && reload <= 0) {
+      shots.push({lane:trainLane, y:targetY-22}); reload=7;
+      playTone(480,'square',.04,.06);
+    }
+    // Волны разделены на 50 кадров: безопасный путь всегда остаётся видимым.
+    if (ticks === 1 || ticks % 50 === 0) {
+      const danger = Math.floor(Math.random() * 3);
+      const other = (danger + 1 + Math.floor(Math.random() * 2)) % 3;
+      const twoMines = Math.random() < 0.4;
+      items.push({lane:danger, y:-20, good:false, enemy:isSea && Math.random()<0.8});
+      if (twoMines) {
+        items.push({lane:other, y:-20, good:false});
+        items.push({lane:3-danger-other, y:-20, good:true});
+      } else {
+        items.push({lane:other, y:-20, good:true});
+      }
+    }
+    document.getElementById('mg-left-stat').textContent = '❤️'.repeat(hp) + '🖤'.repeat(3-hp) + (isSea ? ' КОРАБЛЬ' : ' СОСТАВ');
+    document.getElementById('mg-right-stat').textContent = `💰 +${cash} млрд ₽`;
+    document.getElementById('mg-timer-txt').textContent = note || `ОСТАЛОСЬ: ${Math.max(0, remaining).toFixed(1)} СЕК`;
+    if (note && ticks % 20 === 0) note = '';
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = flash ? '#871f2e' : '#111b27'; ctx.fillRect(0,0,360,290);
+    if (!isSea && !flash) {
+      // Движущаяся гравийная насыпь, путевые сигналы и дальний горизонт.
+      ctx.fillStyle='#192733';ctx.fillRect(0,0,360,290);
+      for(let i=0;i<90;i++){let px=(i*73)%360, py=(i*31+ticks*3)%290;ctx.fillStyle=i%3?'#263744':'#334552';ctx.fillRect(px,py,3,2)}
+      ctx.fillStyle='#0a121c';ctx.fillRect(0,0,360,20);
+      ctx.fillStyle='#facc15';ctx.fillRect(4,8,4,4);ctx.fillRect(352,8,4,4);
+    }
+    for (let l=0;l<3;l++) {
+      let x=laneX[l];
+      if (isSea) {
+        ctx.fillStyle = l===trainLane ? '#164e63' : '#0c344c';
+        ctx.fillRect(x-46,0,92,290); ctx.fillStyle='#26718a';
+        for (let y=(ticks*2+l*11)%38;y<290;y+=38) ctx.fillRect(x-25,y,24,3);
+      } else {
+        ctx.fillStyle='#46505a'; ctx.fillRect(x-30,0,60,290);
+        ctx.fillStyle='#283744';ctx.fillRect(x-26,0,52,290);
+        for(let y=(ticks*7)%30;y<290;y+=30) {ctx.fillStyle='#6f564c';ctx.fillRect(x-30,y,60,6);ctx.fillStyle='#a88468';ctx.fillRect(x-27,y,54,2)}
+        ctx.fillStyle=l===trainLane?'#facc15':'#94a3b8'; ctx.fillRect(x-20,0,5,290); ctx.fillRect(x+16,0,5,290);
+        ctx.fillStyle=l===trainLane?'#fff3a6':'#d7e3ed';ctx.fillRect(x-20,0,2,290);ctx.fillRect(x+16,0,2,290);
+      }
+    }
+    if (!invul || Math.floor(invul/3)%2===0) drawMatrix(ctx,isSea?'ship':'wagon',laneX[trainLane]-28,targetY-14,4);
+    // Снаряды поражают только катера; мины остаются опасными.
+    for (let j=shots.length-1;j>=0;j--) {
+      const shot=shots[j], oldY=shot.y; shot.y-=13;
+      let victim=items.findIndex(it => it.enemy && it.lane===shot.lane && shot.y<=it.y+speed+15 && oldY>=it.y-15);
+      if(victim!==-1) {
+        const hit=items[victim]; items.splice(victim,1); shots.splice(j,1);
+        cash+=20; note='КАТЕР ОТБИТ! +20 млрд ₽'; playTone(170,'sawtooth',.13,.12);
+        for(let p=0;p<12;p++) particles.push({x:laneX[hit.lane],y:hit.y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,life:15});
+      } else if(shot.y<0) shots.splice(j,1);
+      else {ctx.fillStyle='#ffe590';ctx.fillRect(laneX[shot.lane]-3,shot.y-8,6,14);}
+    }
+    for (let i=items.length-1;i>=0;i--) {
+      const it=items[i]; it.y+=speed; const x=laneX[it.lane];
+      if (it.enemy) {
+        // Вражеский катер: красный корпус, рубка и орудие, направленное вниз.
+        ctx.fillStyle='#5e1726'; ctx.fillRect(x-23,it.y-11,46,19);
+        ctx.fillStyle='#e04a58'; ctx.fillRect(x-18,it.y-13,36,14);
+        ctx.fillStyle='#8b2338'; ctx.fillRect(x-13,it.y+6,26,7);
+        ctx.fillStyle='#f7b063'; ctx.fillRect(x-8,it.y-10,16,7);
+        ctx.fillStyle='#f8d09a'; ctx.fillRect(x-3,it.y+9,6,9);
+      } else drawMatrix(ctx,it.good?'crate':'mine',x-21,it.y-14,3);
+      // Разрешаем столкновение один раз, при пересечении одной линии игрока.
+      if (!it.checked && it.y>=targetY) {
+        it.checked=true;
+        if (it.lane===trainLane) {
+          if (it.good) { cash+=30; note='+30 млрд ₽ · ГРУЗ СОБРАН'; playTone(700,'square',.08,.12); }
+          else if (!invul) {
+            hp--; invul=20; flash=7;
+            note='СТОЛКНОВЕНИЕ! −1 ❤️'; playTone(110,'sawtooth',.25,.2);
+            if(navigator.vibrate) navigator.vibrate([100,40,100]);
+            for(let p=0;p<18;p++) particles.push({x,y:targetY,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9,life:15});
+
+          }
+          items.splice(i,1); continue;
+        }
+      }
+      if(it.y>320) items.splice(i,1);
+    }
+    for(let i=particles.length-1;i>=0;i--) {let p=particles[i];p.x+=p.vx;p.y+=p.vy;p.life--;ctx.fillStyle=p.life%2?'#facc15':'#fb7185';ctx.fillRect(p.x,p.y,5,5);if(p.life<=0)particles.splice(i,1)}
+    if(remaining<=0 || hp<=0) {
+      clearInterval(mgTimer); cv.onpointerdown=null; if (fireBtn) fireBtn.remove(); controls.classList.add('hidden'); ov.classList.add('hidden');
+      paused=false; inMiniGame=false; const reward = cash + (hp > 0 ? 45 : 0); money+=reward;
+      const ba=document.getElementById('boss-actor');
+      spawnFloatText(ba.style.left,ba.style.top,`ВЫРУЧКА +${reward} млрд ₽!`,'cash'); syncHUD();
+    }
+  },50);
+}
+
+/* ============================================================================
+   7. ВИДЕОЗВОНКИ + МИНИ-ИГРА №2 (Ж/Д ЭШЕЛОН В КНР) И МИНИ-ИГРА №3 (ЛАБОРАТОРИЯ)
+   ============================================================================ */
+const videoCallList = [
+  {
+    net: "● WECHAT VIDEO · ПЕКИН — БЕРЕЗНИКИ",
+    header: "ТОРГОВОЕ ПРЕДСТАВИТЕЛЬСТВО КНР",
+    loc: "Пекин · Контракт ПАО «Уралкалий» (1,5 млн тонн)",
+    port: "china",
+    speaker: "ТОВАРИЩ ЧЖАН (ИМПОРТ КАЛИЯ В КНР)",
+    speech: "Нихао, Пермский край! Подписываем контракт на 1,5 млн тонн калия! Переключайте ж/д стрелки и загружайте вагоны-минераловозы — мы платим миллиардами за каждый вагон!",
+    btnText: "[ 🚂 ЗАПУСТИТЬ ЭШЕЛОН ПЕРМЬ — ПЕКИН! ]",
+    pitch: 340
+  },
+  {
+    net: "● МОРСКАЯ СПУТНИКОВАЯ СВЯЗЬ · САНКТ-ПЕТЕРБУРГ",
+    header: "БАЛТИЙСКИЙ БАЛКЕРНЫЙ ТЕРМИНАЛ",
+    loc: "Порт СПб · Отгрузка спецхимии в 20+ стран",
+    port: "captain",
+    speaker: "КАПИТАН ТЕРМИНАЛА (БАЛТИКА)",
+    speech: "Прикамье на связи! Сухогрузы ждут фторопласт Ф-40, метанол Губахи и ДОТФ Сибура! Запускайте реактор глубокой переработки на полную мощность!",
+    btnText: "[ 🧪 ВКЛЮЧИТЬ СИНТЕЗ 4 ЗАВОДОВ! ]",
+    pitch: 265
+  }
+];
+
+let activeCallIdx = 0, callAnswered = false;
+
+function startVideoCall(idx) {
+  paused = true; activeCallIdx = idx; callAnswered = false;
+  const c = videoCallList[idx];
+
+  document.getElementById('vc-net').textContent = c.net;
+  document.getElementById('vc-header').textContent = c.header;
+  document.getElementById('vc-location').textContent = c.loc;
+  renderPortraitCanvas('vc-port-cv', c.port, idx === 0 ? '#7f1d1d' : '#0c4a6e');
+  document.getElementById('vc-speaker').textContent = c.speaker;
+  document.getElementById('vc-speech').textContent = "* Входящий видеовызов! Нажми кнопку ниже, чтобы принять связь.";
+
+  const btn = document.getElementById('vc-btn');
+  btn.textContent = "[ 📞 ОТВЕТИТЬ НА ВИДЕОЗВОНОК ]";
+  document.getElementById('call-screen').classList.remove('hidden');
+
+  if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+  clearInterval(ringInterval);
+  let r = 0;
+  ringInterval = setInterval(() => {
+    playTone(r % 2 === 0 ? 659 : 880, 'square', 0.1, 0.12);
+    r++;
+  }, 220);
+}
+
+function onCallButtonTap() {
+  const c = videoCallList[activeCallIdx];
+  const btn = document.getElementById('vc-btn');
+  if (!callAnswered) {
+    callAnswered = true;
+    clearInterval(ringInterval);
+    btn.textContent = c.btnText;
+    speakUT('vc-speech', 'vc-mini-port', c.speech, c.pitch);
+  } else {
+    clearInterval(speechTimer);
+    document.getElementById('call-screen').classList.add('hidden');
+    if (activeCallIdx === 0) startTrainSwitchMiniGame();
+    else startChemLabMiniGame();
+  }
+}
+
+function renderVideoCallCanvas() {
+  const cv = document.getElementById('call-canvas');
+  if (!cv || document.getElementById('call-screen').classList.contains('hidden')) return;
+  const ctx = cv.getContext('2d');
+  const hop = (callAnswered && animFrame % 4 < 2) ? -4 : 0;
+
+  if (activeCallIdx === 0) {
+    ctx.fillStyle = '#450a0a';
+    ctx.fillRect(0, 0, 220, 165);
+    // Ночной Пекин за окном
+    ctx.fillStyle = '#7f1d1d';
+    ctx.fillRect(15, 55, 35, 110);
+    ctx.fillRect(170, 45, 35, 120);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(22, 18, 14, 14);
+    drawMatrix(ctx, 'china', 62, 22 + hop, 8);
+  } else {
+    ctx.fillStyle = '#082f49';
+    ctx.fillRect(0, 0, 220, 165);
+    // Портовые краны СПб
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(20, 30, 8, 135);
+    ctx.fillRect(20, 30, 45, 6);
+    drawMatrix(ctx, 'captain', 62, 22 + hop, 8);
+  }
+}
+
+/* ---------------- МИНИ-ИГРА №2: ЖЕЛЕЗНОДОРОЖНЫЙ ДИСПЕТЧЕР (3 ПУТИ НА CANVAS) ---------------- */
+let trainLane = 1; // 0, 1, 2
+function setTrainLane(l) {
+  const target = Math.max(0, Math.min(2, l));
+  const next = trainLane + Math.sign(target - trainLane);
+  if (next !== trainLane) { trainLane = next; playTone(420, 'square', 0.04, 0.08); }
+}
+
+function startTrainSwitchMiniGame() { startFairRoute('train'); }
+
+/* ---------------- МИНИ-ИГРА №3: ХИМИЧЕСКИЙ СИНТЕЗ 4 ФЛАГМАНОВ (НА CANVAS) ---------------- */
+function startChemLabMiniGame() {
+  paused = true; inMiniGame = true;
+  const ov = document.getElementById('minigame-overlay');
+  ov.classList.remove('hidden');
+  document.getElementById('mg-train-btns').classList.add('hidden');
+
+  document.getElementById('mg-badge').textContent = "МИНИ-ИГРА 3 / 3 · ГЛУБОКАЯ ПЕРЕРАБОТКА";
+  document.getElementById('mg-title').textContent = "СИНТЕЗ: КАЛИЙ · Ф-40 · АКМ · ДОТФ";
+  document.getElementById('mg-desc').textContent = "Тапай по колонне, когда белый бегунок находится внутри яркой зелёной зоны с жёлтой рамкой. Каждой колонне нужна секунда на перезарядку.";
+
+  const cv = document.getElementById('mg-canvas');
+  let tLeft = 20.0, cashEarned = 0, reactions = 0;
+  const cols = [
+    { name: "KCl", col: "#f43f5e", val: 20, dir: 1, spd: 2.8, flash: 0 },
+    { name: "Ф-40", col: "#38bdf8", val: 50, dir: -1, spd: 3.4, flash: 0 },
+    { name: "АКМ", col: "#f59e0b", val: 75, dir: 1, spd: 3.1, flash: 0 },
+    { name: "ДОТФ", col: "#10b981", val: 35, dir: -1, spd: 3.7, flash: 0 }
+  ];
+
+  cv.onpointerdown = (e) => {
+    const rect = cv.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 360;
+    const idx = Math.min(3, Math.max(0, Math.floor(x / 90)));
+    const c = cols[idx];
+    if (c.cool > 0) return;
+    c.cool = 20; // одна реакция в секунду на колонну
+    // Зелёная зона: 40..68
+    if (c.val >= 38 && c.val <= 70) {
+      cashEarned += 45;
+      reactions++;
+      c.flash = 6;
+      playTone(760, 'square', 0.09, 0.16);
+      if (navigator.vibrate) navigator.vibrate(35);
+    } else {
+      cashEarned = Math.max(0, cashEarned - 10);
+      playTone(140, 'sawtooth', 0.12, 0.16);
+    }
+  };
+
+  clearInterval(mgTimer);
+  mgTimer = setInterval(() => {
+    tLeft -= 0.05;
+    document.getElementById('mg-left-stat').textContent = `🧪 СИНТЕЗОВ: ${reactions}`;
+    document.getElementById('mg-right-stat').textContent = `💰 +${cashEarned} млрд ₽`;
+    document.getElementById('mg-timer-txt').textContent = `ВРЕМЯ РЕАКЦИИ: ${Math.max(0, tLeft).toFixed(1)} СЕК`;
+
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#050b16';
+    ctx.fillRect(0, 0, 360, 290);
+
+    cols.forEach((c, i) => {
+      c.cool = Math.max(0, (c.cool || 0) - 1);
+      c.val += c.dir * c.spd;
+      if (c.val >= 95) { c.val = 95; c.dir = -1; }
+      if (c.val <= 5) { c.val = 5; c.dir = 1; }
+
+      const x = i * 90 + 18;
+      // Колба колонны
+      ctx.fillStyle = c.flash > 0 ? '#10b981' : '#1e293b';
+      if (c.flash > 0) c.flash--;
+      ctx.fillRect(x, 30, 54, 210);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, 30, 54, 210);
+
+      // Уровень реагента
+      const py = 240 - (c.val / 100) * 210;
+      ctx.fillStyle = c.col;
+      ctx.fillRect(x + 4, py, 46, 240 - py);
+
+      // Зона точно соответствует логике попадания 38..70% и видна поверх реагента.
+      const zoneTop = 240 - 0.70 * 210;
+      const zoneBottom = 240 - 0.38 * 210;
+      ctx.fillStyle = 'rgba(55, 245, 138, 0.72)';
+      ctx.fillRect(x + 3, zoneTop, 48, zoneBottom - zoneTop);
+      ctx.strokeStyle = '#fff36a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x + 2, zoneTop, 50, zoneBottom - zoneTop);
+      ctx.fillStyle = '#fff9aa';
+      ctx.font = 'bold 9px monospace';
+      ctx.fillText('СИНТЕЗ', x + 8, zoneTop + 12);
+      // Бегунок давления
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 4, py - 4, 62, 8);
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(c.name, x + 10, 268);
+    });
+
+    if (tLeft <= 0) {
+      clearInterval(mgTimer);
+      ov.classList.add('hidden');
+      cv.onpointerdown = null;
+      paused = false; inMiniGame = false;
+      const total = cashEarned + 110;
+      money += total;
+      boostTimer = 12;
+      document.getElementById('arena').classList.add('boost-mode');
+      const ba = document.getElementById('boss-actor');
+      spawnFloatText(ba.style.left, ba.style.top, `🧪 СИНТЕЗ +${total} млрд ₽!`, 'cash');
+      syncHUD();
+    }
+  }, 50);
+}
+
+/* ============================================================================
+   8. САБОТАЖ БОССА, БОНУСЫ И ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+   ============================================================================ */
+function bossSabotage() {
+  if (paused || bossHP <= 0) return;
+  const active = factories.filter(f => f.lv > 0 && !f.frozen);
+
+  if (Math.random() < 0.5 && shieldCount === 0) {
+    shieldCount = 4;
+    document.getElementById('boss-actor').classList.add('shielded');
+    document.getElementById('arena').classList.add('shield-mode');
+    document.getElementById('boss-speech').textContent = "🛡️ ТАРИФНЫЙ ЩИТ (4 УДАРА)!";
+    playTone(190, 'sawtooth', 0.22, 0.15);
+  } else if (active.length > 0) {
+    const pick = active[Math.floor(Math.random() * active.length)];
+    pick.frozen = true;
+    playTone(170, 'sawtooth', 0.2, 0.14);
+    syncHUD();
+  }
+}
+
+function spawnArenaBonus() {
+  if (paused) return;
+  const arena = document.getElementById('arena');
+  const existing = arena.querySelectorAll('.pop-item');
+  if (existing.length >= 3) existing[0].remove();
+
+  const bonuses = [
+    { txt: "💎 Карналлит +18 млрд", val: 18 },
+    { txt: "🧪 Хладоны +22 млрд", val: 22 },
+    { txt: "🏭 Пентаэритрит +26 млрд", val: 26 },
+    { txt: "🛢️ Стирол +24 млрд", val: 24 }
+  ];
+  const b = bonuses[Math.floor(Math.random() * bonuses.length)];
+  const el = document.createElement('div');
+  el.className = 'pop-item';
+  el.textContent = b.txt;
+
+  const maxX = Math.max(10, arena.clientWidth - 150);
+  const maxY = Math.max(15, arena.clientHeight - 85);
+  el.style.left = Math.floor(Math.random() * maxX) + 'px';
+  el.style.top = Math.floor(Math.random() * maxY) + 'px';
+
+  el.onpointerdown = (e) => {
+    e.stopPropagation();
+    money += b.val;
+    playTone(620, 'sine', 0.06, 0.12);
+    spawnFloatText(el.style.left, el.style.top, `+${b.val} млрд ₽`, 'cash');
+    el.remove();
+    syncHUD();
+  };
+  arena.appendChild(el);
+}
+
+function repositionBoss() {
+  if (paused) return;
+  const arena = document.getElementById('arena');
+  const ba = document.getElementById('boss-actor');
+  const maxX = Math.max(10, arena.clientWidth - 135);
+  const maxY = Math.max(10, arena.clientHeight - 165);
+  ba.style.left = Math.floor(Math.random() * maxX) + 'px';
+  ba.style.top = Math.floor(Math.random() * maxY) + 'px';
+
+  if (shieldCount <= 0) {
+    document.getElementById('boss-speech').textContent = bossTaunts[Math.floor(Math.random() * bossTaunts.length)];
+  }
+}
+
+function spawnFloatText(x, y, text, cls = '') {
+  const arena = document.getElementById('arena');
+  const d = document.createElement('div');
+  d.className = 'float-lbl ' + cls;
+  d.style.left = x; d.style.top = y;
+  d.textContent = text;
+  arena.appendChild(d);
+  setTimeout(() => d.remove(), 650);
+}
+
+function formatClock(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+function syncHUD() {
+  const dps = calcTotalAutoDPS();
+  document.getElementById('ui-cash').textContent = `💰 ${Math.floor(money)} млрд ₽`;
+  document.getElementById('ui-power').textContent = `⚔️ Тап: ${Math.round(tapPower * 0.55)} | Авто: ${Math.round(dps * 0.55)}/с`;
+  if (gameStartedAt && !finished) elapsedSec = (performance.now() - gameStartedAt) / 1000;
+  document.getElementById('ui-clock').textContent = `⏱ ${formatClock(elapsedSec)}`;
+
+  const hpPct = Math.max(0, (bossHP / BOSS_MAX) * 100);
+  document.getElementById('ui-boss-bar').style.width = hpPct + '%';
+  document.getElementById('ui-boss-hp').textContent = `${Math.ceil(bossHP)} / ${BOSS_MAX}`;
+
+  document.getElementById('ui-gun-bar').style.width = gunCharge + '%';
+  document.getElementById('ui-phase-txt').textContent = `ФАЗА ${bossPhase} / 4`;
+
+  const aimBox = document.getElementById('aim-bar-box');
+  if (gunCharge < 100) aimBox.classList.add('reloading');
+  else aimBox.classList.remove('reloading');
+
+  factories.forEach((f, i) => {
+    const card = document.getElementById(`f-card-${i}`);
+    document.getElementById(`f-lv-${i}`).textContent = `LV ${f.lv}`;
+    const stg = fConfig[i].stages[Math.min(f.lv, fConfig[i].stages.length - 1)];
+
+    if (f.frozen) {
+      card.className = 'f-box frozen';
+      document.getElementById(`f-sub-${i}`).textContent = "🧊 ЗАМОРОЖЕНО БЛОКАДОЙ!";
+      document.getElementById(`f-pr-${i}`).textContent = "[ ТАПНИ ДЛЯ РАЗМОРОЗКИ ]";
+    } else {
+      card.className = 'f-box' + (money >= f.cost ? ' affordable' : '');
+      document.getElementById(`f-sub-${i}`).textContent = stg;
+      document.getElementById(`f-pr-${i}`).textContent = `${f.cost} млрд ₽ (+${Math.round(f.dps * 0.55)}/с)`;
+    }
+
+    const skBtn = document.getElementById(`sk-${i}`);
+    const skCd = document.getElementById(`sk-cd-${i}`);
+    if (f.lv < 1) {
+      skBtn.className = 'skill-btn';
+      skCd.textContent = 'НУЖЕН LV 1';
+    } else if (skillCD[i] > 0) {
+      skBtn.className = 'skill-btn';
+      skCd.textContent = `${skillCD[i].toFixed(0)}с`;
+    } else {
+      skBtn.className = 'skill-btn ready';
+      skCd.textContent = 'ГОТОВО!';
+    }
+  });
+}
+
+/* Анимированный эпилог перед результатом; персонажи и надписи — игровые. */
+let victorySceneIndex = 0;
+const victoryScenes = [
+  {tag:'ФИНАЛ 1 / 3 · ПОСЛЕДНИЙ УДАР', speaker:'БОСС КРИЗИСА', port:'boss3', pitch:190,
+   text:'Нет! Ваши маршруты снова работают... Придётся признать поражение!'},
+  {tag:'ФИНАЛ 2 / 3 · МАРШРУТЫ ОТКРЫТЫ', speaker:'КАПИТАН КОНВОЯ', port:'captain', pitch:300,
+   text:'Путь свободен! Грузы отправляются морем и по железной дороге. Спасибо за помощь команде Прикамья!'},
+  {tag:'ФИНАЛ 3 / 3 · ПОБЕДА ПРИКАМЬЯ', speaker:'КОТ-ДИРЕКТОР', port:'cat', pitch:430,
+   text:'Мы справились вместе! Производство, переработка и логистика помогли преодолеть кризис. Спасибо за игру!'}
+];
+function startVictoryScene() {
+  victorySceneIndex=0;
+  document.getElementById('victory-scene-view').classList.remove('hidden');
+  showVictorySceneSlide();
+}
+function showVictorySceneSlide() {
+  const scene=victoryScenes[victorySceneIndex];
+  document.getElementById('victory-scene-tag').textContent=scene.tag;
+  document.getElementById('victory-speaker').textContent=scene.speaker;
+  document.getElementById('victory-next').textContent=victorySceneIndex===2?'[ ПОСМОТРЕТЬ РЕЗУЛЬТАТ ▶ ]':'[ ДАЛЬШЕ ▶ ]';
+  renderPortraitCanvas('victory-port-cv',scene.port,'#0f172a');
+  speakUT('victory-text','victory-portrait',scene.text,scene.pitch);
+  renderVictorySceneCanvas();
+}
+function advanceVictoryScene() {
+  victorySceneIndex++;
+  if(victorySceneIndex>=victoryScenes.length) finishVictoryScene();
+  else showVictorySceneSlide();
+}
+function finishVictoryScene() {
+  clearInterval(speechTimer);
+  document.getElementById('victory-portrait').classList.remove('talking');
+  document.getElementById('victory-scene-view').classList.add('hidden');
+  document.getElementById('win-view').classList.remove('hidden');
+}
+function renderVictorySceneCanvas() {
+  const view=document.getElementById('victory-scene-view');
+  if(!view || view.classList.contains('hidden')) return;
+  const cv=document.getElementById('victory-scene-canvas'),ctx=cv.getContext('2d');
+  const t=animFrame,w=380,h=235;
+  ctx.fillStyle=victorySceneIndex===0?'#210c21':'#092338';ctx.fillRect(0,0,w,h);
+  // Ночной горизонт, окна и река Камa.
+  for(let i=0;i<10;i++){
+    const x=i*42, top=105-(i*19%40);
+    ctx.fillStyle='#173647';ctx.fillRect(x,top,34,105-top);
+    ctx.fillStyle='#e9b866';for(let j=0;j<4;j++)ctx.fillRect(x+5+(j%2)*13,top+10+Math.floor(j/2)*15,4,5);
+  }
+  ctx.fillStyle='#164256';ctx.fillRect(0,183,w,52);
+  ctx.fillStyle='#24758a';for(let i=0;i<9;i++)ctx.fillRect((i*47+t*2)%w,194+(i%3)*10,23,2);
+  ctx.fillStyle='#657a78';ctx.fillRect(0,179,w,4);
+  if(victorySceneIndex===0){
+    // Босс теряет силу: мерцание, расходящиеся осколки и вспышка.
+    if(t%6<3){ctx.fillStyle='#d19a54';ctx.fillRect(0,0,w,3);}
+    drawMatrix(ctx,'boss3',145,58+Math.round(Math.sin(t*.2)*3),6);
+    ctx.fillStyle='#ffcc61';for(let i=0;i<10;i++){let d=30+((t*2+i*13)%80);ctx.fillRect(190+Math.cos(i*2)*d,103+Math.sin(i*2)*d,4,4);}
+    ctx.fillStyle='#ff8084';ctx.font='bold 14px monospace';ctx.fillText('КРИЗИС ПРЕОДОЛЁН',105,35);
+  }else if(victorySceneIndex===1){
+    // Эшелон и судно двигаются навстречу открытым маршрутам.
+    let tx=(t*3)%(w+130)-90;
+    drawMatrix(ctx,'wagon',tx,153,3);drawMatrix(ctx,'wagon',tx-43,153,3);
+    let sx=(t*2)%(w+80)-40;drawMatrix(ctx,'ship',sx,192,3);
+    drawMatrix(ctx,'captain',145,52+Math.round(Math.sin(t*.15)*2),6);
+    ctx.fillStyle='#83efc9';ctx.font='bold 14px monospace';ctx.fillText('МАРШРУТЫ ОТКРЫТЫ',100,34);
+  }else{
+    drawMatrix(ctx,'cat',117,65+Math.round(Math.sin(t*.15)*2),5);
+    drawMatrix(ctx,'dog',205,65+Math.round(Math.sin(t*.15+1)*2),5);
+    const colors=['#facc15','#34d399','#fb7185','#38bdf8'];
+    for(let i=0;i<22;i++){ctx.fillStyle=colors[i%4];ctx.fillRect((i*37)%w,(i*23+t*3)%175,4,4);}
+    ctx.fillStyle='#facc15';ctx.font='bold 17px monospace';ctx.fillText('ПОБЕДА ПРИКАМЬЯ!',100,37);
+  }
+}
+
+function showVictory() {
+  if (finished) return;
+  elapsedSec = (performance.now() - gameStartedAt) / 1000;
+  finished = true; paused = true;
+  stopBGM();
+  clearInterval(ringInterval);
+  clearInterval(loopInt); clearInterval(bossMoveInt); clearInterval(bonusInt); clearInterval(hazardInt); clearInterval(mgTimer);
+
+  if (soundEnabled) {
+    [523, 659, 784, 1046, 784, 1046].forEach((n, idx) => setTimeout(() => playTone(n, 'square', 0.2, 0.16), idx * 130));
+  }
+
+  document.getElementById('battle-view').classList.add('hidden');
+  document.getElementById('win-view').classList.add('hidden');
+  startVictoryScene();
+
+  const finalSec = Math.round(elapsedSec);
+  currentScore = {id:scoreId(), name:playerNick, seconds:finalSec, saving:false, saved:false};
+  saveScore();
+  document.getElementById('win-summary').textContent = `Босс повержен за ${formatClock(finalSec)}! Маршруты Прикамья восстановлены!`;
+
+  const lb = document.getElementById('leaderboard-box');
+  lb.textContent = '';
+  const row = document.createElement('div');
+  row.style.cssText = 'padding:8px; color:#10b981;';
+  row.textContent = `${playerNick} · личный результат: ${formatClock(finalSec)}`;
+  lb.appendChild(row);
+}
+</script>
+</body>
+</html>
